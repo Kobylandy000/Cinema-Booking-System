@@ -1,0 +1,39 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+ password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN ('customer','admin')),
+ epoch INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS movies (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, en TEXT NOT NULL, kk TEXT NOT NULL, ru TEXT NOT NULL,
+ genre TEXT NOT NULL, minutes INTEGER NOT NULL CHECK(minutes BETWEEN 1 AND 300),
+ age INTEGER NOT NULL, art INTEGER NOT NULL CHECK(art BETWEEN 0 AND 5),
+ plot_en TEXT NOT NULL, plot_kk TEXT NOT NULL, plot_ru TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS cinemas (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, address TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS screenings (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, movie_id INTEGER NOT NULL REFERENCES movies(id),
+ cinema_id INTEGER NOT NULL REFERENCES cinemas(id), hall INTEGER NOT NULL,
+ starts TEXT NOT NULL, price INTEGER NOT NULL CHECK(price > 0), audio TEXT NOT NULL,
+ UNIQUE(cinema_id,hall,starts)
+);
+CREATE TABLE IF NOT EXISTS bookings (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
+ user_id INTEGER NOT NULL REFERENCES users(id), screening_id INTEGER NOT NULL REFERENCES screenings(id),
+ total INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP, cancelled INTEGER NOT NULL DEFAULT 0,
+ UNIQUE(id,screening_id)
+);
+CREATE TABLE IF NOT EXISTS booking_seats (
+ booking_id INTEGER NOT NULL, screening_id INTEGER NOT NULL, seat TEXT NOT NULL,
+ released INTEGER NOT NULL DEFAULT 0 CHECK(released IN (0,1)),
+ PRIMARY KEY(booking_id,seat),
+ FOREIGN KEY(booking_id,screening_id) REFERENCES bookings(id,screening_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS active_seats ON booking_seats(screening_id,seat) WHERE released=0;
+CREATE INDEX IF NOT EXISTS by_owner ON bookings(user_id);
+CREATE TRIGGER IF NOT EXISTS release_seats AFTER UPDATE OF cancelled ON bookings
+ WHEN NEW.cancelled=1 BEGIN
+ UPDATE booking_seats SET released=1 WHERE booking_id=NEW.id;
+END;
