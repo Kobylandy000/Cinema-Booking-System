@@ -46,5 +46,3 @@ python run.py
 - [Use-case diagram](docs/Use-Case.png) және [ER diagram](docs/ER-Diagram.png). PowerPoint ішінде сызбалардың мәтіндері мен байланыстарын өңдеуге болады.
 - [Ағылшынша демо жоспары және 40 балдық талаптар](docs/DEMO.md)
 - [Жоба құрылымы, дереккөздер және шектеулер](docs/ARCHITECTURE.md)
-
-Бастапқы жоба — [ayozzzn/ticket-booking-system](https://github.com/ayozzzn/ticket-booking-system). Жергілікті нұсқа оның React кодын бейімдейді. Түпнұсқа авторлары мен өзгерістер төмендегі техникалық құжатта көрсетілген. Жобаны қорғағанда қолданған дереккөздеріңізді атаңыз.
