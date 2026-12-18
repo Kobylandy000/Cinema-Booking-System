@@ -1,7 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import type { Ticket, User } from '@/types/ticketing';
 import { api, day, time, price, message } from '@/lib/bookingApi';
-import { useI18n } from '@/i18n';
+import { useI18n, t as translate } from '@/i18n';
 import Art from './Art';
 import { Printer, Download, CheckCircle2, Search, Wallet, CreditCard, TicketCheck } from 'lucide-react';
 
@@ -32,13 +32,14 @@ function printTicketPdf(
     return;
   }
 
+  const esc = (v: unknown) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const paymentLabel = b.payment_method ? b.payment_method.toUpperCase() : 'CARD';
   const cashbackHtml =
     (b.cashback_used ?? 0) > 0 || (b.cashback_earned ?? 0) > 0
       ? `<div class="row"><span>Kesh Bonus</span><strong>${
-          (b.cashback_used ?? 0) > 0 ? `-${b.cashback_used} KZT used` : ''
+          (b.cashback_used ?? 0) > 0 ? `-${b.cashback_used} ₸ ${translate('used')}` : ''
         }${(b.cashback_used ?? 0) > 0 && (b.cashback_earned ?? 0) > 0 ? ' · ' : ''}${
-          (b.cashback_earned ?? 0) > 0 ? `+${b.cashback_earned} KZT earned` : ''
+          (b.cashback_earned ?? 0) > 0 ? `+${b.cashback_earned} ₸ ${translate('earned')}` : ''
         }</strong></div>`
       : '';
 
@@ -46,7 +47,7 @@ function printTicketPdf(
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Kesh-Ticket-${b.code}</title>
+  <title>Kesh-Ticket-${esc(b.code)}</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -128,39 +129,38 @@ function printTicketPdf(
   <div class="toolbar">
     <span>${
       saveAsPdf
-        ? 'Select <strong>Save as PDF</strong> in Destination, then click Save.'
-        : 'Ready to print or save as PDF.'
+        ? translate('Choose Save as PDF in the print dialog.')
+        : translate('Ready to print or save as PDF.')
     }</span>
-    <button class="btn" onclick="window.print()">Save PDF / Print</button>
+    <button class="btn" id="print-ticket">${translate('Save PDF / Print')}</button>
   </div>
   <div class="ticket-card">
     <div class="ticket-header">
       <div class="brand">KESH CINEMA</div>
-      <div class="code">${b.code}</div>
+      <div class="code">${esc(b.code)}</div>
     </div>
     <div class="ticket-body">
-      <h1>${movieTitle}</h1>
-      <div class="row"><span>Date &amp; Time</span><strong>${formattedDate} · ${formattedTime}</strong></div>
-      <div class="row"><span>Cinema</span><strong>${b.name}</strong></div>
-      <div class="row"><span>Address</span><strong>${b.address}</strong></div>
-      <div class="row"><span>Hall / Audio</span><strong>Hall ${b.hall} · ${b.audio.toUpperCase()}</strong></div>
-      <div class="row"><span>Seats</span><strong>${b.seats}</strong></div>
-      <div class="row"><span>Payment</span><strong>${paymentLabel}</strong></div>
+      <h1>${esc(movieTitle)}</h1>
+      <div class="row"><span>${translate('Date & Time')}</span><strong>${formattedDate} · ${formattedTime}</strong></div>
+      <div class="row"><span>${translate('Cinema')}</span><strong>${esc(b.name)}</strong></div>
+      <div class="row"><span>${translate('Address')}</span><strong>${esc(b.address)}</strong></div>
+      <div class="row"><span>${translate('Hall / Audio')}</span><strong>${translate('Hall')} ${esc(b.hall)} · ${esc(b.audio.toUpperCase())}</strong></div>
+      <div class="row"><span>${translate('Seats')}</span><strong>${esc(b.seats)}</strong></div>
+      <div class="row"><span>${translate('Payment')}</span><strong>${esc(paymentLabel)}</strong></div>
       ${cashbackHtml}
       <div class="row" style="border-bottom:none; font-size:16px; padding-top:14px;">
-        <span>Total Paid</span><strong>${formattedPrice}</strong>
+        <span>${translate('Total Paid')}</span><strong>${formattedPrice}</strong>
       </div>
     </div>
-    <div class="footer">Show this ticket at the entrance · Demo booking (no real payment)</div>
+    <div class="footer">${translate('Show this ticket at the entrance · Demo booking (no real payment)')}</div>
   </div>
-  <script>
-    window.onload = function() {
-      setTimeout(function() { window.print(); }, 150);
-    };
-  </script>
+
 </body>
 </html>`);
   popup.document.close();
+  popup.document.getElementById('print-ticket')?.addEventListener('click', () => popup.print());
+  popup.focus();
+  popup.print();
 }
 
 export default function Tickets({ admin = false, code = '', user }: Props) {
@@ -260,9 +260,9 @@ export default function Tickets({ admin = false, code = '', user }: Props) {
           {((b.cashback_used ?? 0) > 0 || (b.cashback_earned ?? 0) > 0) && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: '#D4AF37' }}>
               <Wallet size={13} />
-              {(b.cashback_used ?? 0) > 0 ? `-${price(b.cashback_used!)} used` : ''}
+              {(b.cashback_used ?? 0) > 0 ? `-${price(b.cashback_used!)} ${t('used')}` : ''}
               {(b.cashback_used ?? 0) > 0 && (b.cashback_earned ?? 0) > 0 ? ' · ' : ''}
-              {(b.cashback_earned ?? 0) > 0 ? `+${price(b.cashback_earned!)} earned` : ''}
+              {(b.cashback_earned ?? 0) > 0 ? `+${price(b.cashback_earned!)} ${t('earned')}` : ''}
             </span>
           )}
         </div>
@@ -274,7 +274,7 @@ export default function Tickets({ admin = false, code = '', user }: Props) {
             className="cta"
             onClick={() => printTicketPdf(b, b[lang], day(b.starts), time(b.starts), price(b.total), true)}
           >
-            <Download size={17} />Save PDF
+            <Download size={17} />{t('Save PDF')}
           </button>
           <button
             className="sub"
@@ -313,9 +313,9 @@ export default function Tickets({ admin = false, code = '', user }: Props) {
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
             <TicketCheck size={22} style={{ color: '#00E5FF', flexShrink: 0, marginTop: '0.15rem' }} />
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Find a booking by code</h2>
+              <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{t('Find a booking by code')}</h2>
               <p style={{ margin: '0.25rem 0 0', fontSize: '0.9rem', opacity: 0.78 }}>
-                Bought without an account or checking a ticket purchased by someone else? Enter the booking code and checkout email.
+                {t('Bought without an account or checking a ticket purchased by someone else? Enter the booking code and checkout email.')}
               </p>
             </div>
           </div>
@@ -329,7 +329,7 @@ export default function Tickets({ admin = false, code = '', user }: Props) {
             }}
           >
             <label style={{ margin: 0 }}>
-              Booking code
+              {t('Booking code')}
               <input
                 required
                 placeholder="KESH-XXXX"
@@ -351,7 +351,7 @@ export default function Tickets({ admin = false, code = '', user }: Props) {
             </label>
             <button className="cta" disabled={guestBusy} style={{ height: '44px', justifyContent: 'center' }}>
               <Search size={17} />
-              {guestBusy ? t('Loading…') : 'Find booking'}
+              {guestBusy ? t('Loading…') : t('Find booking')}
             </button>
           </div>
 
@@ -361,7 +361,7 @@ export default function Tickets({ admin = false, code = '', user }: Props) {
 
       {lookupResult && (
         <div style={{ marginBottom: '2rem' }}>
-          <h3 style={{ margin: '0 0 0.75rem', fontSize: '1rem', opacity: 0.85 }}>Found booking</h3>
+          <h3 style={{ margin: '0 0 0.75rem', fontSize: '1rem', opacity: 0.85 }}>{t('Found booking')}</h3>
           {renderTicketCard(lookupResult, true)}
         </div>
       )}

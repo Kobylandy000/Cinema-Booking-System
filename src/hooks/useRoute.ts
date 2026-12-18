@@ -1,9 +1,9 @@
 import {useEffect,useState} from 'react';
-type Route = {name:'home'|'admin'|'register'|'login'|'profile'} | {name:'movie'|'bookings'; id:string; sid?:string};
+type Route = {name:'home'|'terms'|'privacy'|'admin'|'register'|'login'|'profile'} | {name:'movie'|'bookings'; id:string; sid?:string};
 function parseHash(hash:string):Route{
   const [,name,id,sid]=hash.split('/');
   switch(name){
-    case 'admin':case 'register':case 'login':case 'profile':return {name};
+    case 'terms':case 'privacy':case 'admin':case 'register':case 'login':case 'profile':return {name};
     case 'movie':case 'bookings':return {name,id,sid};
     default:return {name:'home'};
   }

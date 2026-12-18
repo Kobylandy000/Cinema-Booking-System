@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { api } from '@/lib/bookingApi';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -69,7 +70,16 @@ export default function Payment({
   const [expiry, setExpiry] = useState('');
   const [cvc, setCvc] = useState('');
   const [email, setEmail] = useState(userEmail);
-  const [sendEmail, setSendEmail] = useState(!isGuest);
+  const [sendEmail, setSendEmail] = useState(false);
+  const [mailAvailable, setMailAvailable] = useState(false);
+  useEffect(() => {
+    if (isGuest) return;
+    let active = true;
+    api<{available: boolean}>('email-status')
+      .then(r => { if (active) setMailAvailable(r.available); })
+      .catch(() => { if (active) setMailAvailable(false); });
+    return () => { active = false; };
+  }, [isGuest]);
   const [qrOpen, setQrOpen] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState<{ code: string; emailSent: boolean | null; paid: number; used: number } | null>(null);
@@ -329,15 +339,15 @@ export default function Payment({
             <div className="email-switch-row">
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Mail size={18} style={{ color: '#c084fc' }} />
-                <span>{t('Send ticket by email')}</span>
+                <span>{t(isGuest ? 'Booking email' : mailAvailable ? 'Send ticket by email' : 'Email is offline. Save your ticket as PDF.')}</span>
               </div>
               <input
                 type="checkbox"
                 className="email-switch"
                 checked={isGuest ? true : sendEmail}
-                disabled={isGuest || busy}
+                disabled={isGuest || busy || !mailAvailable}
                 onChange={(e) => setSendEmail(e.target.checked)}
-                aria-label={t('Send ticket by email')}
+                aria-label={t(isGuest ? 'Booking email' : mailAvailable ? 'Send ticket by email' : 'Email is offline. Save your ticket as PDF.')}
               />
             </div>
 

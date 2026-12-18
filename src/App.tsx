@@ -257,8 +257,8 @@ export default function App() {
         type="button"
         className="sub"
         onClick={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
-        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-        title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        aria-label={theme === 'dark' ? t('Switch to light theme') : t('Switch to dark theme')}
+        title={theme === 'dark' ? t('Light theme') : t('Dark theme')}
         style={{ padding: '0.45rem 0.65rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
       >
         {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
@@ -273,7 +273,21 @@ export default function App() {
 
     <main className="wrap">
       {error ? <p role="alert">{t(error)}</p> : user === undefined ? <p>{t('Loading…')}</p> :
-        signIn || profile ? (
+        name === 'terms' || name === 'privacy' ? (
+          <article className="panel" style={{maxWidth: 760, margin: '2rem auto', padding: 'clamp(1rem,4vw,2.5rem)', lineHeight: 1.65}}>
+            <h1>{t(name === 'terms' ? 'Terms & Conditions' : 'Privacy Policy')}</h1>
+            {(name === 'terms' ? [
+              'This student project simulates cinema bookings. Tickets are not valid at real cinemas. Use test details only. No money is transferred.',
+              'Choose up to eight seats per booking. Cancel before the screening starts. Guests need their booking code and email.',
+              'Members earn 10% of the amount paid. Cancellation reverses rewards and returns spent bonuses. Future rewards first cover any shortfall.'
+            ] : [
+              'The local database stores account names, email addresses, password hashes, bookings and bonus history. Administrators can manage bookings.',
+              'The browser stores a session cookie and your language and theme preferences. The demo does not store card numbers or CVC codes.',
+              'Optional email delivery sends ticket details through the configured mail server. External trailers and images may connect to other sites.'
+            ]).map(line => <p key={line}>{t(line)}</p>)}
+            <a href="#/" className="accent">{t('Movies')}</a>
+          </article>
+        ) : signIn || profile ? (
           <Account
             key={name}
             user={user}
@@ -322,23 +336,23 @@ export default function App() {
             <b style={{ fontSize: '1.1rem', letterSpacing: '0.02em' }}>Kesh</b>
           </div>
           <span style={{ fontSize: '0.88rem', opacity: 0.78 }}>
-            Cinema tickets, reimagined.
+            {t('Cinema tickets, reimagined.')}
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.82rem', opacity: 0.7 }}>
-            <MapPin size={13} /> Almaty, Kazakhstan
+            <MapPin size={13} /> {t('Almaty, Kazakhstan')}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', fontSize: '0.86rem' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <b style={{ opacity: 0.9 }}>Contact Kesh</b>
+            <b style={{ opacity: 0.9 }}>{t('Contact Kesh')}</b>
             <a href="mailto:support@kesh.local" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', opacity: 0.78 }}>
               <Mail size={13} /> support@kesh.local
             </a>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <b style={{ opacity: 0.9 }}>Explore</b>
+            <b style={{ opacity: 0.9 }}>{t('Explore')}</b>
             <a href="#/" style={{ opacity: 0.78 }}>{t('Movies')}</a>
             <a href="#/bookings" style={{ opacity: 0.78 }}>{t('My tickets')}</a>
           </div>
@@ -359,10 +373,10 @@ export default function App() {
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-          <a href="#/" style={{ textDecoration: 'none' }}>Terms &amp; Conditions</a>
-          <a href="#/" style={{ textDecoration: 'none' }}>Privacy Policy</a>
+          <a href="#/terms" style={{ textDecoration: 'none' }}>{t('Terms & Conditions')}</a>
+          <a href="#/privacy" style={{ textDecoration: 'none' }}>{t('Privacy Policy')}</a>
         </div>
-        <span>© Copyright Kesh 2026. All rights reserved.</span>
+        <span>© Kesh 2026. {t('All rights reserved.')}</span>
       </div>
     </footer>
   </>;

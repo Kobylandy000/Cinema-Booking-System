@@ -191,7 +191,7 @@ export default function Account({ user, setUser, mode, back }: Props) {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#00E5FF', fontSize: '0.85rem', marginBottom: '0.25rem' }}>
                 <Sparkles size={16} />
-                <span>Kesh Member</span>
+                <span>{t('Kesh Member')}</span>
               </div>
               <h1 style={{ margin: 0, fontSize: '1.6rem', color: '#fff' }}>{user.name}</h1>
               <p style={{ margin: '0.25rem 0 0', opacity: 0.8, fontSize: '0.95rem' }}>
@@ -213,7 +213,7 @@ export default function Account({ user, setUser, mode, back }: Props) {
                 <span>Kesh Bonus (10%)</span>
               </div>
               <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#fff', marginTop: '0.2rem' }}>
-                {cashbackBalance.toLocaleString()} KZT
+                {cashbackBalance.toLocaleString()} ₸
               </div>
             </div>
           </div>
@@ -309,7 +309,7 @@ export default function Account({ user, setUser, mode, back }: Props) {
                     }}
                   >
                     {ok ? <Check size={14} /> : <X size={14} />}
-                    <span>{rule.label}</span>
+                    <span>{t(rule.label)}</span>
                   </li>
                 );
               })}
@@ -339,13 +339,13 @@ export default function Account({ user, setUser, mode, back }: Props) {
           <div style={{ background: 'rgba(10, 25, 47, 0.04)', border: '1px solid rgba(148, 163, 184, 0.25)', borderRadius: '12px', padding: '1.15rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
               <History size={18} className="accent" />
-              <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Cashback history</h2>
+              <h2 style={{ margin: 0, fontSize: '1.1rem' }}>{t('Cashback history')}</h2>
             </div>
 
             {ledgerLoading ? (
               <p>{t('Loading…')}</p>
             ) : ledger.length === 0 ? (
-              <p style={{ opacity: 0.75, fontSize: '0.9rem' }}>No cashback transactions yet. Earn 10% on every paid booking.</p>
+              <p style={{ opacity: 0.75, fontSize: '0.9rem' }}>{t('No cashback transactions yet. Earn 10% on every paid booking.')}</p>
             ) : (
               <div style={{ display: 'grid', gap: '0.5rem' }}>
                 {ledger.map((item) => {
@@ -364,9 +364,9 @@ export default function Account({ user, setUser, mode, back }: Props) {
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 500, fontSize: '0.9rem' }}>{item.note}</div>
+                        <div style={{ fontWeight: 500, fontSize: '0.9rem' }}>{t(({earn: 'Bonus earned', spend: 'Bonus used', reverse: 'Reward reversed', refund: 'Bonus refunded'})[item.kind])} · {item.note.split(' ').pop()}</div>
                         <div style={{ fontSize: '0.78rem', opacity: 0.7 }}>
-                          {item.kind} · {item.created}
+                          {item.created}
                         </div>
                       </div>
                       <div
@@ -377,7 +377,7 @@ export default function Account({ user, setUser, mode, back }: Props) {
                         }}
                       >
                         {positive ? '+' : ''}
-                        {item.amount.toLocaleString()} KZT
+                        {item.amount.toLocaleString()} ₸
                       </div>
                     </div>
                   );

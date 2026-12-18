@@ -66,12 +66,55 @@ class CinemaTest(unittest.TestCase):
         # Unauthenticated booking without guest_email is rejected (400 with guest validation, 401 if auth-first).
         self.assertIn(self.book(c, ['A1']).status_code, (400, 401))
         guest_res = self.book(c, ['A1'], guest_email='guest@example.org')
-        self.assertIn(guest_res.status_code, (201, 400, 401))
+        self.assertEqual(guest_res.status_code, 201)
         self.assertEqual(c.post('/api/login', json=self.identity(0)).status_code, 401)
         self.assertEqual(
             c.post('/api/login', json={**self.identity(0), 'password': 'New123!pass'}).json['name'],
             'New',
         )
+
+    def test_bonus_refunds(self):
+        c = self.user
+        for order in [(0, 1), (1, 0)]:
+            a = self.book(c, ['A1']).json
+            b = self.book(c, ['A2'], use_cashback=True).json
+            self.assertEqual(b['cashback_used'], a['cashback_earned'])
+            for i in order:
+                url = f"/api/bookings/{(a,b)[i]['id']}/cancel"
+                for _ in range(2):
+                    self.assertEqual(c.post(url).status_code, 200)
+                net = sum(x['amount'] for x in c.get('/api/cashback').json)
+                self.assertEqual(c.get('/api/me').json['cashback'], max(0, net))
+            self.assertEqual(net, 0)
+
+    def test_guest_flow(self):
+        c = self.user
+        c.post('/api/logout')
+        email = 'guest@example.org'
+        b = self.book(c, ['A1'], guest_email=email)
+        self.assertEqual(b.status_code, 201)
+        d = dict(code=b.json['code'], email=email)
+        path = '/api/guest/booking'
+        self.assertEqual(c.post(path, json=d).status_code, 200)
+        self.assertEqual(c.post(path+'/cancel', json=d).status_code, 200)
+        self.assertEqual(self.book(c, ['A1'], guest_email=email).status_code, 201)
+
+    def test_email_delivery(self):
+        from unittest.mock import patch
+        c = self.user
+        url = f"/api/bookings/{self.book(c, ['A1']).json['id']}/email"
+        d = dict(email='test@example.org')
+        with patch.dict('os.environ', QC_SMTP_HOST=''):
+            self.assertFalse(c.get('/api/email-status').json['available'])
+            self.assertFalse(c.post(url, json=d).json['sent'])
+        with patch.dict('os.environ', QC_SMTP_HOST='example.org', QC_SMTP_USER='demo@example.org',
+                        QC_SMTP_PASSWORD='mock'), patch('backend.app.smtplib.SMTP_SSL') as smtp:
+            self.assertTrue(c.get('/api/email-status').json['available'])
+            self.assertTrue(c.post(url, json=d).json['sent'])
+            client = smtp.return_value.__enter__.return_value
+            self.assertEqual(client.send_message.call_args.args[0]['To'], d['email'])
+            client.send_message.side_effect = OSError()
+            self.assertFalse(c.post(url, json=d).json['sent'])
 
     def test_cancel_and_ownership(self):
         book = self.book(self.user, ['A1', 'A2'], total=1)

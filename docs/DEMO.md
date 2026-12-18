@@ -4,7 +4,7 @@
 
 | Section | Points available | Evidence |
 |---|---:|---|
-| Presentation | 15 | Slides 1–6 cover the topic, aim, five objectives, two competitors, SWOT, three actors with nine use cases and six database entities with primary and foreign keys. Slides 7–8 cover consistency and the live demo. |
+| Presentation | 15 | Slides 1–6 cover the topic, aim, five objectives, two competitors, SWOT, three actors with 15 use cases and seven database entities with primary and foreign keys. Slides 7–8 cover consistency and the live demo. |
 | More than five functions | 10 | Registration, login, profile editing, browsing dates, seat selection, booking, Kesh Bonus cashback, ticket history, PDF/print export and cancellation. |
 | Multilingual support | 5 | Switch between English, Қазақша and Русский. Check film details, the seat map, profile and admin labels. Refresh to check the language preference. |
 | Search | 5 | Search the public catalogue by movie, cinema or screening time. Combine the query with date and venue filters. |
@@ -35,3 +35,9 @@
 **Can I delete a movie that already has screenings?** Foreign keys block that deletion. This protects links to existing tickets.
 
 **Which parts changed?** The starting repository provided React, TypeScript and components. The Kesh local edition uses Flask, SQLite (`kesh_session`, `cashback_ledger`, guest lookup), a cinema-only catalogue, PDF ticket export and a single startup command.
+## Email and ticket export
+
+Email is optional. Without QC_SMTP_HOST, QC_SMTP_USER and QC_SMTP_PASSWORD, the checkbox stays disabled.
+Use a demo mailbox with SMTP over TLS on port 465. Configure variables in the server environment before starting the app. Keep passwords out of the source and slides.
+On My tickets, choose Save PDF and select Save as PDF in the browser print dialog. Allow pop-ups for this local site.
+If a reward was already spent before the original booking was cancelled, the signed ledger carries the shortfall forward. The available balance cannot fall below zero.

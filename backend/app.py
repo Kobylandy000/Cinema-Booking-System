@@ -7,6 +7,7 @@ import secrets
 import sqlite3
 import os
 import smtplib
+import ssl
 from email.message import EmailMessage
 from flask import Flask, g, request, session, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -209,9 +210,23 @@ def create_app(folder=None):
             note TEXT NOT NULL,
             created TEXT DEFAULT CURRENT_TIMESTAMP
         )""")
+        db.execute("""UPDATE users SET cashback=MAX(0, (
+            SELECT COALESCE(SUM(amount),0) FROM cashback_ledger WHERE user_id=users.id
+        )) WHERE id IN (SELECT user_id FROM cashback_ledger)""")
         db.commit()
     finally:
         db.close()
+
+    def sync_bonus(uid):
+        # Keep the full signed history even when a reward has already been spent.
+        g.db.execute("""UPDATE users SET cashback=MAX(0, (
+            SELECT COALESCE(SUM(amount),0) FROM cashback_ledger WHERE user_id=?
+        )) WHERE id=?""", (uid, uid))
+
+    @app.get('/api/email-status')
+    def email_status():
+        return {"available": all(os.getenv(k) for k in
+                ('QC_SMTP_HOST', 'QC_SMTP_USER', 'QC_SMTP_PASSWORD'))}
 
     @app.get('/')
     def index():
@@ -441,23 +456,17 @@ def create_app(folder=None):
         if g.user:
             if cashback_used > 0:
                 g.db.execute(
-                    "UPDATE users SET cashback=cashback-? WHERE id=?",
-                    (cashback_used, user_id)
-                )
-                g.db.execute(
                     "INSERT INTO cashback_ledger(user_id,booking_id,amount,kind,note) VALUES(?,?,?,?,?)",
                     (user_id, bid, -cashback_used, 'spend', f'Used on {code}')
                 )
             if cashback_earned > 0:
                 g.db.execute(
-                    "UPDATE users SET cashback=cashback+? WHERE id=?",
-                    (cashback_earned, user_id)
-                )
-                g.db.execute(
                     "INSERT INTO cashback_ledger(user_id,booking_id,amount,kind,note) VALUES(?,?,?,?,?)",
                     (user_id, bid, cashback_earned, 'earn', f'10% cashback from {code}')
                 )
 
+        if user_id is not None:
+            sync_bonus(user_id)
         return {
             "id": bid,
             "code": code,
@@ -547,7 +556,7 @@ Thank you for choosing Kesh!
         """)
 
         try:
-            with smtplib.SMTP_SSL(host, 465, timeout=10) as smtp:
+            with smtplib.SMTP_SSL(host, 465, timeout=10, context=ssl.create_default_context()) as smtp:
                 smtp.login(sender, smtp_password)
                 smtp.send_message(msg)
             return {"sent": True}
@@ -587,22 +596,15 @@ Thank you for choosing Kesh!
                 uid = b['user_id']
                 if b['cashback_earned'] > 0:
                     g.db.execute(
-                        "UPDATE users SET cashback=MAX(0, cashback-?) WHERE id=?",
-                        (b['cashback_earned'], uid)
-                    )
-                    g.db.execute(
                         "INSERT INTO cashback_ledger(user_id,booking_id,amount,kind,note) VALUES(?,?,?,?,?)",
                         (uid, bid, -b['cashback_earned'], 'reverse', f'Reversed from cancelled {b["code"]}')
                     )
                 if b['cashback_used'] > 0:
                     g.db.execute(
-                        "UPDATE users SET cashback=cashback+? WHERE id=?",
-                        (b['cashback_used'], uid)
-                    )
-                    g.db.execute(
                         "INSERT INTO cashback_ledger(user_id,booking_id,amount,kind,note) VALUES(?,?,?,?,?)",
                         (uid, bid, b['cashback_used'], 'refund', f'Refunded from cancelled {b["code"]}')
                     )
+                sync_bonus(uid)
         return {"ok": True}
 
     @app.get('/api/admin/users')
