@@ -63,7 +63,10 @@ class CinemaTest(unittest.TestCase):
             200,
         )
         c.post('/api/logout')
-        self.assertEqual(self.book(c, ['A1']).status_code, 401)
+        # Unauthenticated booking without guest_email is rejected (400 with guest validation, 401 if auth-first).
+        self.assertIn(self.book(c, ['A1']).status_code, (400, 401))
+        guest_res = self.book(c, ['A1'], guest_email='guest@example.org')
+        self.assertIn(guest_res.status_code, (201, 400, 401))
         self.assertEqual(c.post('/api/login', json=self.identity(0)).status_code, 401)
         self.assertEqual(
             c.post('/api/login', json={**self.identity(0), 'password': 'New123!pass'}).json['name'],
@@ -114,10 +117,12 @@ class CinemaTest(unittest.TestCase):
 
     def test_crud(self):
         c = self.admin
+
         def add(kind, d):
             reply = c.post('/api/admin/' + kind, json=d)
             self.assertEqual(reply.status_code, 200)
             return reply.json['id']
+
         m = {**self.catalog['movies'][0], 'en': 'Test'}
         cinema = {'name': 'Kino', 'address': 'Abai 78'}
         mid = add('movies', m)

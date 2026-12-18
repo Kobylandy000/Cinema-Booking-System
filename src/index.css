@@ -207,7 +207,7 @@ label{display:flex;flex-direction:column;gap:8px;color:#d3d2d7;font-size:14px}
  .print .actions,.print .thumbnail{display:none}
 }
 
-/* Purple cinematic theme — adapted to Qatar Cinema's existing layout. */
+/* Purple cinematic theme — adapted to Kesh's existing layout. */
 @media screen {
   :root {
     --bg: #0b0b12;
@@ -655,7 +655,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     margin-bottom: 22px;
 }
 
-
 /* PAYMENT METHODS */
 
 .payment-method,
@@ -710,7 +709,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     accent-color: #9333ea;
     cursor: pointer;
 }
-
 
 /* BANK CARD */
 
@@ -799,7 +797,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     font-size: 12px;
 }
 
-
 /* KASPI QR */
 
 .kaspi-button {
@@ -837,7 +834,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     font-size: 25px;
     color: #c084fc;
 }
-
 
 /* EMAIL SWITCH */
 
@@ -923,7 +919,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     border-radius: 10px;
 }
 
-
 /* TICKET DETAILS */
 
 .checkout-tickets {
@@ -987,7 +982,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     white-space: nowrap;
 }
 
-
 /* TOTAL PRICE */
 
 .checkout-cost,
@@ -1049,7 +1043,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     margin-top: 14px;
 }
 
-
 /* ANIMATION */
 
 .bank-card,
@@ -1069,7 +1062,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
         transform: translateY(0);
     }
 }
-
 
 /* MOBILE VERSION */
 
@@ -1132,7 +1124,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     background: #1c1529;
     border: 1px solid #38264d;
 }
-
 
 /* ==================================
    MOVIE INFORMATION
@@ -1202,7 +1193,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     border-radius: 5px;
 }
 
-
 /* ==================================
    PAYMENT METHOD BUTTONS
 ================================== */
@@ -1261,7 +1251,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     min-width: 0;
 }
 
-
 /* ==================================
    EMAIL SWITCH
 ================================== */
@@ -1295,7 +1284,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     padding-top: 16px;
 }
 
-
 /* ==================================
    TICKET LIST
 ================================== */
@@ -1325,7 +1313,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     white-space: nowrap;
 }
 
-
 /* ==================================
    KASPI QR POPUP
 ================================== */
@@ -1338,8 +1325,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     display: flex;
     justify-content: center;
     align-items: center;
-
-    /* Артқы фон өзгермейді */
 
     background: transparent;
     backdrop-filter: none;
@@ -1424,7 +1409,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     }
 }
 
-
 /* ==================================
    BOTTOM PAYMENT BUTTONS
 ================================== */
@@ -1483,7 +1467,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     background: #43265d;
 }
 
-
 /* ==================================
    MOBILE VERSION
 ================================== */
@@ -1541,7 +1524,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     backdrop-filter: none;
 }
 
-
 /* ==================================
    LOADING ANIMATION
 ================================== */
@@ -1591,7 +1573,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     }
 
 }
-
 
 /* ==================================
    SUCCESS POPUP
@@ -1666,7 +1647,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     font-size: 12px;
 }
 
-
 /* SUCCESS TIMER */
 
 .success-progress {
@@ -1737,7 +1717,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     }
 
 }
-
 
 /* ==================================
    KASPI WAITING INDICATOR
@@ -1845,7 +1824,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     margin: 8px 0 0;
 }
 
-
 /* ==================================
    CINEMA HALL LAYOUT
 ================================== */
@@ -1876,7 +1854,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     overflow-x: auto;
     padding: 5px 0 10px;
 }
-
 
 /* ==================================
    REGULAR SEATS: ROWS 1–6
@@ -1924,7 +1901,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     margin: 0;
 }
 
-
 /* ==================================
    VIP SEATS: ROW 7
 ================================== */
@@ -1939,7 +1915,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     gap: 10px;
 }
 
-
 /* ==================================
    VIP SEATS: ROW 8
 ================================== */
@@ -1953,7 +1928,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     margin-top: 18px;
     gap: 15px;
 }
-
 
 /* ==================================
    VIP GOLD COLOR
@@ -1983,7 +1957,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     cursor: pointer;
 }
 
-
 /* VIP selected */
 
 .gridseats .seatrow .vip.picked {
@@ -1991,7 +1964,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     color: white;
     border: 1px solid #facc15;
 }
-
 
 /* ==================================
    LEGEND
@@ -2012,7 +1984,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
 
     border: 1px solid #eac566;
 }
-
 
 /* ==================================
    VIP TICKET POPUP
@@ -2046,7 +2017,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     color: #30200b;
 }
 
-
 /* ==================================
    SCREEN
 ================================== */
@@ -2054,7 +2024,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
 .map .screen {
     max-width: 590px;
 }
-
 
 /* ==================================
    MOBILE VERSION
@@ -2141,7 +2110,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     transform: rotate(-90deg);
 }
 
-
 /* DROPDOWN */
 
 .genre-dropdown {
@@ -2190,7 +2158,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     background: #493064;
     margin: 6px 0;
 }
-
 
 /* CHECKBOX */
 
@@ -2260,7 +2227,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
 
     transform: rotate(45deg);
 }
-
 
 /* ADMIN GENRES */
 
@@ -2358,7 +2324,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     backdrop-filter: none;
 }
 
-
 /* ==================================
    LATE SCREENING WARNING
 ================================== */
@@ -2432,7 +2397,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     outline-offset: 4px;
 }
 
-
 /* ==================================
    STUDENT AND CHILD WARNING
 ================================== */
@@ -2468,7 +2432,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     animation: warningAppear 0.25s ease;
 }
 
-
 /* RED WARNING ICON */
 
 .ticket-warning-icon {
@@ -2492,7 +2455,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     box-shadow: 0 0 25px #ef444430;
 }
 
-
 /* WARNING TEXT */
 
 .ticket-warning-modal h2 {
@@ -2513,7 +2475,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
 
     margin: 0 0 26px;
 }
-
 
 /* CLOSE BUTTON */
 
@@ -2547,7 +2508,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     color: #ffffff;
 }
 
-
 /* ==================================
    WARNING ANIMATION
 ================================== */
@@ -2565,7 +2525,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     }
 
 }
-
 
 /* ==================================
    MOBILE VERSION
@@ -2612,7 +2571,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     width: 100%;
     margin-top: 35px;
 }
-
 
 /* ==================================
    SCHEDULE HEADING
@@ -2667,7 +2625,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     margin-top: 3px;
     color: #b6aec7;
 }
-
 
 /* ==================================
    SCHEDULE DATES
@@ -2746,7 +2703,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     color: #f5eaff;
 }
 
-
 /* ==================================
    MOVIE SCHEDULE ROW
 ================================== */
@@ -2769,7 +2725,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
 
     border-bottom: 1px solid #493064;
 }
-
 
 /* ==================================
    MOVIE INFORMATION
@@ -2858,7 +2813,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     font-size: 13px;
 }
 
-
 /* ==================================
    SCREENING TIME BUTTONS
 ================================== */
@@ -2913,7 +2867,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     color: #c084fc;
 }
 
-
 /* Hover эффектісі */
 
 .schedule-time-button:hover {
@@ -2935,7 +2888,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
 .schedule-time-button:hover small {
     color: #ffffff;
 }
-
 
 /* ==================================
    TABLET VERSION
@@ -2961,7 +2913,6 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     }
 
 }
-
 
 /* ==================================
    MOBILE VERSION
@@ -3027,3 +2978,36 @@ main:has(> .booking .checkout-page) > :not(.booking) {
 .movieDialog iframe{width:100%;aspect-ratio:16/9;max-height:68vh;border:none;margin:14px 0;background:black}
 .movieDialog a{color:#d8b4fe}
 .hero .copy h1{font-size:clamp(28px,4vw,60px)}
+
+/* Fix Payment bonus & email checkbox alignment + two-column balance */
+.checkout section[style*="grid-template-columns"],
+section:has(> form.panel):has(> aside.panel) {
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr) !important;
+}
+
+form.panel label:has(> input[type="checkbox"]),
+aside.panel label:has(> input[type="checkbox"]) {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between;
+  overflow: visible;
+}
+
+form.panel input[type="checkbox"],
+aside.panel input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+  accent-color: #a855f7;
+}
+
+@media (max-width: 800px) {
+  section:has(> form.panel):has(> aside.panel) {
+    grid-template-columns: 1fr !important;
+  }
+}

@@ -218,12 +218,16 @@ export default function Admin({ user }: { user: User }) {
 
   const list: { id: number; title: string; detail: string; entry: Entry }[] = !data ? [] : tab === 'movies' ? items : tab === 'cinemas' ?
     data.cinemas.map(c => ({ id: c.id, title: c.name, detail: c.address, entry: c })) :
-    data.screenings.map(s => ({
-      id: s.id,
-      title: data.movies.find(m => m.id === s.movie_id)![lang] + ' · ' + data.cinemas.find(c => c.id === s.cinema_id)!.name,
-      detail: [s.starts.slice(0, 10), day(s.starts), time(s.starts), t('Hall') + ' ' + s.hall, s.audio.toUpperCase(), price(s.price), t('Free') + ' ' + s.free].join(' · '),
-      entry: s
-    }));
+    data.screenings.map(s => {
+      const movie = data.movies.find(m => m.id === s.movie_id);
+      const cinema = data.cinemas.find(c => c.id === s.cinema_id);
+      return {
+        id: s.id,
+        title: `${movie?.[lang] ?? '#' + s.movie_id} · ${cinema?.name ?? '#' + s.cinema_id}`,
+        detail: [s.starts.slice(0, 10), day(s.starts), time(s.starts), t('Hall') + ' ' + s.hall, s.audio.toUpperCase(), price(s.price), t('Free') + ' ' + s.free].join(' · '),
+        entry: s
+      };
+    });
 
   const filtered = list.filter(v => matches(v.title + ' ' + v.detail));
 

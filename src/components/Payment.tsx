@@ -1,5 +1,18 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, CheckCircle2, CreditCard, Lock, Mail, QrCode, Smartphone, Wallet } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ChevronDown,
+  CreditCard,
+  Lock,
+  Mail,
+  QrCode,
+  ShieldCheck,
+  Smartphone,
+  Ticket,
+  Wallet,
+  X,
+} from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { day, price, time } from '@/lib/bookingApi';
 import type { Movie, Screening } from '@/types/ticketing';
@@ -31,6 +44,11 @@ type Props = {
   onCancel: () => void;
 };
 
+function makeDemoQrSvg(text: string): string {
+  const payload = encodeURIComponent(text);
+  return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="210" height="210" viewBox="0 0 21 21"><rect width="21" height="21" fill="white"/><rect x="1" y="1" width="7" height="7" fill="black"/><rect x="2" y="2" width="5" height="5" fill="white"/><rect x="3" y="3" width="3" height="3" fill="black"/><rect x="13" y="1" width="7" height="7" fill="black"/><rect x="14" y="2" width="5" height="5" fill="white"/><rect x="15" y="3" width="3" height="3" fill="black"/><rect x="1" y="13" width="7" height="7" fill="black"/><rect x="2" y="14" width="5" height="5" fill="white"/><rect x="3" y="15" width="3" height="3" fill="black"/><rect x="10" y="3" width="2" height="2" fill="black"/><rect x="10" y="7" width="4" height="2" fill="black"/><rect x="3" y="10" width="3" height="2" fill="black"/><rect x="9" y="10" width="3" height="3" fill="black"/><rect x="14" y="10" width="5" height="2" fill="black"/><rect x="10" y="15" width="2" height="5" fill="black"/><rect x="14" y="14" width="3" height="3" fill="black"/><rect x="18" y="16" width="2" height="4" fill="black"/><text x="10.5" y="20.5" font-size="1.2" text-anchor="middle" fill="black">${payload.slice(0, 12)}</text></svg>`;
+}
+
 export default function Payment({
   movie,
   show,
@@ -52,6 +70,7 @@ export default function Payment({
   const [cvc, setCvc] = useState('');
   const [email, setEmail] = useState(userEmail);
   const [sendEmail, setSendEmail] = useState(!isGuest);
+  const [qrOpen, setQrOpen] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState<{ code: string; emailSent: boolean | null; paid: number; used: number } | null>(null);
 
@@ -68,13 +87,12 @@ export default function Payment({
     return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
   }
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function submitPayment() {
     if (busy || done) return;
     setError('');
 
-    const targetEmail = isGuest ? email.trim() : sendEmail ? email.trim() : null;
-    if (isGuest && !targetEmail) {
+    const targetEmail = isGuest || sendEmail ? email.trim() : null;
+    if ((isGuest || sendEmail) && !targetEmail) {
       setError('Invalid email');
       return;
     }
@@ -90,6 +108,7 @@ export default function Payment({
     const result = await onPay(method, targetEmail, useCashback);
     if (!result) return;
 
+    setQrOpen(false);
     setDone({
       code: result.code || 'KESH-CONFIRMED',
       emailSent: result.emailSent,
@@ -98,220 +117,289 @@ export default function Payment({
     });
   }
 
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (method === 'kaspi' && finalTotal > 0 && !qrOpen) {
+      setQrOpen(true);
+      return;
+    }
+    await submitPayment();
+  }
+
   if (done) {
     return (
-      <section className="panel" style={{ padding: '2rem', display: 'grid', gap: '1rem', maxWidth: '640px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#10b981' }}>
-          <CheckCircle2 size={28} />
-          <h2 style={{ margin: 0 }}>{t('Payment successful')}</h2>
-        </div>
-        <p style={{ margin: 0 }}>{t('Your tickets have been booked')}</p>
-        <div style={{ display: 'grid', gap: '0.35rem', fontSize: '0.95rem' }}>
-          <div><strong>{t('Booking code')}:</strong> {done.code}</div>
-          <div><strong>{t('Total')}:</strong> {price(done.paid)}</div>
+      <section className="payment-status-overlay" style={{ position: 'static', background: 'transparent', padding: '1rem 0' }}>
+        <div className="payment-success-box">
+          <div className="payment-success-icon">
+            <CheckCircle2 size={56} />
+          </div>
+          <h2>{t('Payment successful')}</h2>
+          <p>{t('Your tickets have been booked')}</p>
+          <div className="payment-success-price">{price(done.paid)}</div>
+          <small>
+            {t('Booking code')}: <strong>{done.code}</strong>
+          </small>
           {done.used > 0 && (
-            <div style={{ color: '#D4AF37' }}>
-              <strong>{t('Kesh Bonus discount')}:</strong> -{price(done.used)}
-            </div>
+            <small style={{ color: '#facc15' }}>
+              {t('Kesh Bonus discount')}: -{price(done.used)}
+            </small>
           )}
-          {done.emailSent === true && <div style={{ color: '#10b981' }}>{t('Email sent')}</div>}
-          {done.emailSent === false && <div style={{ opacity: 0.78 }}>{t('Email not sent')}</div>}
-        </div>
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-          <a className="cta" href={`#/bookings/${encodeURIComponent(done.code)}`}>{t('My tickets')}</a>
-          <a className="sub" href="#/">{t('Movies')}</a>
+          {done.emailSent === true && <small className="success">{t('Email sent')}</small>}
+          {done.emailSent === false && <small>{t('Email not sent')}</small>}
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.5rem' }}>
+            <a className="cta" href={`#/bookings/${encodeURIComponent(done.code)}`}>{t('My tickets')}</a>
+            <a className="sub" href="#/">{t('Movies')}</a>
+          </div>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="checkout" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', alignItems: 'start' }}>
-      <form className="panel" onSubmit={handleSubmit} style={{ padding: '1.5rem', display: 'grid', gap: '1.1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-          <h2 style={{ margin: 0 }}>{t('Payment')}</h2>
-          <button type="button" className="sub" onClick={onCancel} disabled={busy}>
-            <ArrowLeft size={16} />{t('Previous')}
-          </button>
-        </div>
+    <section className="checkout-page">
+      <button type="button" className="checkout-back" onClick={onCancel} disabled={busy}>
+        <ArrowLeft size={16} />{t('Previous')}
+      </button>
+      <h1>{t('Payment')}</h1>
+      <div className="checkout-security">
+        <ShieldCheck size={16} />
+        <span>{t('Demo payment. No real money is charged')}</span>
+      </div>
 
-        {availableBonus > 0 && (
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.75rem',
-              padding: '0.9rem 1rem',
-              borderRadius: '12px',
-              border: useCashback ? '1px solid #D4AF37' : '1px solid rgba(148, 163, 184, 0.28)',
-              background: useCashback ? 'rgba(212, 175, 55, 0.12)' : 'transparent',
-              cursor: 'pointer',
-              margin: 0,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <Wallet size={19} style={{ color: '#D4AF37', flexShrink: 0 }} />
-              <div>
-                <div style={{ fontWeight: 600 }}>{t('Use Kesh Bonus')}</div>
-                <small style={{ opacity: 0.8 }}>
-                  {t('Available: {amount}').replace('{amount}', price(availableBonus))}
-                </small>
+      <form className="checkout-grid" onSubmit={handleSubmit}>
+        <aside className="checkout-order checkout-panel">
+          <div className="checkout-movie">
+            <div className="thumbnail checkout-movie-poster">
+              <Art id={movie.art} />
+            </div>
+            <div className="checkout-movie-info">
+              <h2>{movie[lang]}</h2>
+              <div className="checkout-movie-date">
+                <span>{cinemaName}</span>
+                <span>·</span>
+                <span>{day(show.starts)}</span>
+                <span>·</span>
+                <span>{time(show.starts)}</span>
+                <span className="checkout-language">{show.audio.toUpperCase()}</span>
+                <span className="checkout-age">{movie.age}+</span>
+              </div>
+              <p>{t('Hall')} {show.hall}</p>
+            </div>
+          </div>
+
+          <details className="checkout-tickets" open>
+            <summary>
+              <Ticket size={18} />
+              <span>{t('Tickets')} ({items.length})</span>
+              <ChevronDown size={18} />
+            </summary>
+            <div className="checkout-ticket-list">
+              {items.map((item) => (
+                <div key={item.seat} className="checkout-ticket-row">
+                  <div>
+                    <div className="checkout-ticket-description">
+                      {t('Seat')} {item.seat}
+                    </div>
+                    <small>{t(item.label)}</small>
+                  </div>
+                  <b>{price(item.amount)}</b>
+                </div>
+              ))}
+            </div>
+          </details>
+
+          <div className="checkout-cost">
+            <span>{t('Order cost')}</span>
+            <strong>{price(total)}</strong>
+          </div>
+
+          {cashbackDiscount > 0 && (
+            <div className="checkout-cost" style={{ color: '#facc15' }}>
+              <span>{t('Kesh Bonus discount')}</span>
+              <strong>-{price(cashbackDiscount)}</strong>
+            </div>
+          )}
+
+          <hr />
+
+          <div className="checkout-total">
+            <span>{t('Total')}</span>
+            <strong>{price(finalTotal)}</strong>
+          </div>
+        </aside>
+
+        <div className="checkout-left">
+          {availableBonus > 0 && (
+            <div className="checkout-panel" style={{ padding: '18px 22px' }}>
+              <div className="email-switch-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                  <Wallet size={20} style={{ color: '#facc15', flexShrink: 0 }} />
+                  <div>
+                    <strong style={{ display: 'block' }}>{t('Use Kesh Bonus')}</strong>
+                    <small>{t('Available: {amount}').replace('{amount}', price(availableBonus))}</small>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  className="email-switch"
+                  checked={useCashback}
+                  onChange={(e) => setUseCashback(e.target.checked)}
+                  disabled={busy}
+                  aria-label={t('Use Kesh Bonus')}
+                />
               </div>
             </div>
-            <input
-              type="checkbox"
-              checked={useCashback}
-              onChange={(e) => setUseCashback(e.target.checked)}
-              disabled={busy}
-            />
-          </label>
-        )}
+          )}
 
-        <div style={{ display: 'grid', gap: '0.5rem' }}>
-          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{t('Payment method')}</span>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
+          <div className="checkout-panel">
+            <h2><CreditCard size={20} />{t('Payment method')}</h2>
+
+            <label className={`payment-method ${method === 'card' ? 'method-active' : ''}`}>
+              <input
+                type="radio"
+                name="payMethod"
+                checked={method === 'card'}
+                onChange={() => { setMethod('card'); setQrOpen(false); }}
+              />
+              <CreditCard size={20} />
+              <strong>{t('Card payment')}</strong>
+            </label>
+
+            {method === 'card' && finalTotal > 0 && (
+              <div className="bank-card">
+                <div className="card-brands">
+                  <small>{t('Use test card only')}</small>
+                  <div>
+                    <span className="visa-logo">VISA</span>
+                    <span className="mastercard-logo" aria-hidden="true">
+                      <i /><i />
+                    </span>
+                  </div>
+                </div>
+                <input
+                  required
+                  inputMode="numeric"
+                  placeholder="4242 •••• •••• 4242"
+                  value={cardNumber}
+                  onChange={(e) => setCardNumber(formatCard(e.target.value))}
+                />
+                <div className="card-bottom">
+                  <input
+                    required
+                    inputMode="numeric"
+                    placeholder="MM/YY"
+                    value={expiry}
+                    onChange={(e) => setExpiry(formatExpiry(e.target.value))}
+                  />
+                  <input
+                    required
+                    inputMode="numeric"
+                    maxLength={4}
+                    placeholder="CVC"
+                    value={cvc}
+                    onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  />
+                </div>
+              </div>
+            )}
+
+            <label className={`payment-method ${method === 'apple' ? 'method-active' : ''}`}>
+              <input
+                type="radio"
+                name="payMethod"
+                checked={method === 'apple'}
+                onChange={() => { setMethod('apple'); setQrOpen(false); }}
+              />
+              <Smartphone size={20} />
+              <strong>Apple Pay</strong>
+            </label>
+
             <button
               type="button"
-              className={method === 'card' ? 'cta' : 'sub'}
-              onClick={() => setMethod('card')}
-              style={{ justifyContent: 'center' }}
+              className={`kaspi-button ${method === 'kaspi' ? 'method-active' : ''}`}
+              onClick={() => { setMethod('kaspi'); setQrOpen(true); }}
             >
-              <CreditCard size={16} />{t('Card payment')}
-            </button>
-            <button
-              type="button"
-              className={method === 'apple' ? 'cta' : 'sub'}
-              onClick={() => setMethod('apple')}
-              style={{ justifyContent: 'center' }}
-            >
-              <Smartphone size={16} />Apple Pay
-            </button>
-            <button
-              type="button"
-              className={method === 'kaspi' ? 'cta' : 'sub'}
-              onClick={() => setMethod('kaspi')}
-              style={{ justifyContent: 'center' }}
-            >
-              <QrCode size={16} />Kaspi QR
+              <QrCode size={20} />
+              <strong>Kaspi QR</strong>
+              <small>{t('Demo QR. Do not transfer money')}</small>
             </button>
           </div>
+
+          <div className="checkout-panel email-option">
+            <div className="email-switch-row">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <Mail size={18} style={{ color: '#c084fc' }} />
+                <span>{t('Send ticket by email')}</span>
+              </div>
+              <input
+                type="checkbox"
+                className="email-switch"
+                checked={isGuest ? true : sendEmail}
+                disabled={isGuest || busy}
+                onChange={(e) => setSendEmail(e.target.checked)}
+                aria-label={t('Send ticket by email')}
+              />
+            </div>
+
+            {(isGuest || sendEmail) && (
+              <div className="email-input">
+                <label htmlFor="ticket-email">{t('Email')}</label>
+                <input
+                  id="ticket-email"
+                  required
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="example@gmail.com"
+                />
+              </div>
+            )}
+          </div>
+
+          {error && <p role="alert">{t(error)}</p>}
         </div>
 
-        {method === 'card' && finalTotal > 0 && (
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
-            <label style={{ margin: 0 }}>
-              {t('Card number')}
-              <input
-                required
-                inputMode="numeric"
-                placeholder="4242 •••• •••• 4242"
-                value={cardNumber}
-                onChange={(e) => setCardNumber(formatCard(e.target.value))}
-              />
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-              <label style={{ margin: 0 }}>
-                {t('Expiry date')}
-                <input
-                  required
-                  inputMode="numeric"
-                  placeholder="MM/YY"
-                  value={expiry}
-                  onChange={(e) => setExpiry(formatExpiry(e.target.value))}
-                />
-              </label>
-              <label style={{ margin: 0 }}>
-                CVC
-                <input
-                  required
-                  inputMode="numeric"
-                  maxLength={4}
-                  placeholder="123"
-                  value={cvc}
-                  onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                />
-              </label>
-            </div>
-            <small style={{ opacity: 0.72 }}>{t('Use test card only')}</small>
-          </div>
-        )}
-
-        {method === 'kaspi' && finalTotal > 0 && (
-          <div className="panel" style={{ padding: '0.9rem', fontSize: '0.88rem', opacity: 0.85 }}>
-            {t('Demo QR. Do not transfer money')}
-          </div>
-        )}
-
-        {isGuest ? (
-          <label style={{ margin: 0 }}>
-            {t('Email')}
-            <input
-              required
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="example@gmail.com"
-            />
-          </label>
-        ) : (
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0, cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={sendEmail}
-              onChange={(e) => setSendEmail(e.target.checked)}
-            />
-            <Mail size={15} />
-            <span>{t('Send ticket by email')}</span>
-          </label>
-        )}
-
-        {error && <p role="alert" style={{ margin: 0 }}>{t(error)}</p>}
-
-        <button className="cta full" disabled={busy}>
-          <Lock size={16} />
-          {busy ? t('Processing payment') : `${t('Pay')} · ${price(finalTotal)}`}
-        </button>
-        <small style={{ textAlign: 'center', opacity: 0.72 }}>{t('Demo payment. No real money is charged')}</small>
+        <div className="checkout-actions">
+          <small>{t('Demo payment. No real money is charged')}</small>
+          <button type="button" className="sub checkout-cancel" onClick={onCancel} disabled={busy}>
+            {t('Previous')}
+          </button>
+          <button className="cta checkout-pay" disabled={busy}>
+            <Lock size={16} />
+            {busy ? t('Processing payment') : `${t('Pay')} · ${price(finalTotal)}`}
+          </button>
+        </div>
       </form>
 
-      <aside className="panel" style={{ padding: '1.5rem', display: 'grid', gap: '0.85rem' }}>
-        <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center' }}>
-          <div className="thumbnail" style={{ width: '64px', flexShrink: 0 }}><Art id={movie.art} /></div>
-          <div>
-            <h3 style={{ margin: 0 }}>{movie[lang]}</h3>
-            <small style={{ opacity: 0.78 }}>{cinemaName} · {day(show.starts)} · {time(show.starts)}</small>
+      {qrOpen && method === 'kaspi' && (
+        <div className="qr-overlay" role="dialog" aria-modal="true" aria-label="Kaspi QR">
+          <div className="qr-modal">
+            <button type="button" className="qr-close" aria-label={t('Close')} onClick={() => setQrOpen(false)}>
+              <X size={18} />
+            </button>
+            <h2>Kaspi QR</h2>
+            <img
+              src="/kaspi-qr.png"
+              alt="Demo Kaspi QR"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset.fallback) {
+                  img.dataset.fallback = '1';
+                  img.src = makeDemoQrSvg(`KESH-${show.id}-${finalTotal}`);
+                }
+              }}
+            />
+            <div className="qr-price">{price(finalTotal)}</div>
+            <div className="qr-waiting">
+              <span className="waiting-dot" />
+              <span>{t('Demo QR. Do not transfer money')}</span>
+            </div>
+            <button type="button" className="cta full" disabled={busy} onClick={submitPayment}>
+              {busy ? t('Processing payment') : t('Confirm demo payment')}
+            </button>
           </div>
         </div>
-
-        <hr style={{ width: '100%', opacity: 0.2 }} />
-
-        {items.map((item) => (
-          <div key={item.seat} className="between" style={{ fontSize: '0.92rem' }}>
-            <span>{t('Seat')} {item.seat} · {t(item.label)}</span>
-            <strong>{price(item.amount)}</strong>
-          </div>
-        ))}
-
-        <hr style={{ width: '100%', opacity: 0.2 }} />
-
-        <div className="between">
-          <span>{t('Order cost')}</span>
-          <strong>{price(total)}</strong>
-        </div>
-
-        {cashbackDiscount > 0 && (
-          <div className="between" style={{ color: '#D4AF37' }}>
-            <span>{t('Kesh Bonus discount')}</span>
-            <strong>-{price(cashbackDiscount)}</strong>
-          </div>
-        )}
-
-        <div className="between" style={{ fontSize: '1.1rem' }}>
-          <strong>{t('Total')}</strong>
-          <strong>{price(finalTotal)}</strong>
-        </div>
-      </aside>
+      )}
     </section>
   );
 }

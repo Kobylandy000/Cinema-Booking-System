@@ -13,13 +13,21 @@ os.chdir(ROOT)
 
 
 def dependencies():
-    win = sys.platform == "win32" and sys.version_info[:2] == (3, 13) and sys.maxsize > 2**32 and "ARM" not in os.environ.get("PROCESSOR_ARCHITECTURE", "")
+    win = (
+        sys.platform == "win32"
+        and sys.version_info[:2] == (3, 13)
+        and sys.maxsize > 2**32
+        and "ARM" not in os.environ.get("PROCESSOR_ARCHITECTURE", "")
+    )
     spec = ROOT / ("offline.txt" if win else "requirements.txt")
     dest = ROOT / (".packages-" + sys.implementation.cache_tag)
     flag = dest / hashlib.sha256(spec.read_bytes()).hexdigest()
     if not flag.exists():
-        cmd = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-               "--no-compile", "--upgrade", "--target", str(dest), "-r", str(spec)]
+        cmd = [
+            sys.executable, "-m", "pip", "install",
+            "--disable-pip-version-check", "--no-compile",
+            "--upgrade", "--target", str(dest), "-r", str(spec),
+        ]
         if win:
             cmd += ["--no-index", "--find-links", str(ROOT / "wheels"), "--require-hashes"]
         subprocess.run(cmd, check=True)
@@ -55,7 +63,7 @@ def main():
         try:
             server = make_server("127.0.0.1", port, app, threaded=True)
             break
-        except SystemExit:
+        except (OSError, SystemExit):
             if args.port:
                 raise
     else:
