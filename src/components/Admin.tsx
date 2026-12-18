@@ -1,3 +1,4 @@
+import films from '../media.json';
 import {useEffect,useState,type FormEvent} from 'react';
 import {PenLine,Trash2,Plus,X} from 'lucide-react';
 import {useI18n,LANGS} from '@/i18n';
@@ -107,7 +108,7 @@ if (kind === 'movies') {
 </div>
       <label>{t('Duration')} ({t('min')})<input type="number" min={1} max={300} required name="minutes" defaultValue={row.minutes??100}/></label>
       <label>{t('Age limit')}<input type="number" min={0} max={21} required name="age" defaultValue={row.age??12}/></label>
-      <label>{t('Image')}<select name="art" defaultValue={row.art}>{['Space','Car','Rider','Couple','Mountain','Robot'].map((item,i)=><option key={i} value={i}>{t(item)}</option>)}</select></label>
+      <label>{t('Image')}<select name="art" defaultValue={row.art}>{['Space','Car','Rider','Couple','Mountain','Robot'].map((item,i)=><option key={i} value={i}>{t(item)}</option>)}{films.map((film,i)=><option key={i+6} value={i+6}>{film[lang]}</option>)}</select></label>
     </>:kind==='cinemas'?<>
       <label>{t('Name')}<input name="name" defaultValue={row.name} maxLength={50} required/></label>
       <label>{t('Address')}<input name="address" defaultValue={row.address} maxLength={140} required/></label>

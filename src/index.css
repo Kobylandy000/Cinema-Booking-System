@@ -3001,3 +3001,29 @@ main:has(> .booking .checkout-page) > :not(.booking) {
     }
 
 }
+.cinemaArt{background:linear-gradient(130deg,#24163f,#100923);display:grid;place-items:center;color:#dec5ff;text-align:center;padding:8%;font-weight:bold}
+.cinemaArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+@media(min-width:760px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:980px){.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px}}
+.cards .film{padding:0 13px 14px;display:flex;flex-direction:column}
+.cards .film .cover{margin:0 -13px}
+.cards .filmInfo .between{margin:13px 0 8px}
+.cards .filmInfo h3{font-size:clamp(17px,1.33vw,20px);line-height:1.22;overflow-wrap:anywhere}
+.cards .filmInfo svg{flex-shrink:0}
+.cards .meta{font-size:13px;gap:5px}
+.cards .times{margin-top:auto}
+.cards .chip{padding:7px 9px;font-size:13px}
+.cover .cinemaArt img{object-fit:contain;object-position:center}
+.cover .cinemaArt:has(img) span{visibility:hidden}
+.cover .cinemaArt::before{content:"";position:absolute;inset:-12%;background:var(--poster) center/cover;filter:blur(15px);opacity:.65;z-index:-1}
+.film .cover:has(.cinemaArt){aspect-ratio:2/3}
+.details .cover:has(.cinemaArt){aspect-ratio:2/3;width:min(100%,300px);margin:auto}
+.hero .cinemaArt span{visibility:hidden}
+.hero .cinemaArt img{object-position:center 38%}
+.trailerLine{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:14px 0;color:#d8b4fe}
+.movieDialog{background:#171226;color:white;border:1px solid #673991;border-radius:18px;padding:0;width:min(92vw,920px);max-height:95vh}
+.movieDialog::backdrop{background:#05020de6}
+.movieDialog>div{padding:18px}
+.movieDialog iframe{width:100%;aspect-ratio:16/9;max-height:68vh;border:none;margin:14px 0;background:black}
+.movieDialog a{color:#d8b4fe}
+.hero .copy h1{font-size:clamp(28px,4vw,60px)}

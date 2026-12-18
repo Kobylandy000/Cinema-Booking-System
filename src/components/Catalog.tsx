@@ -1,3 +1,5 @@
+import Trailer from './Trailer';
+import films from '../media.json';
 import {useEffect,useState} from 'react';
 import {
   ArrowLeft, ArrowRight, ChevronLeft, ChevronRight,
@@ -15,7 +17,7 @@ import {createPortal} from 'react-dom';
 
 function Meta({movie:m}:{movie:Movie}){
   const {t}=useI18n();
-  return <div className="meta"><span>
+  return <div className="meta">{films[m.art-6]&&<><span>{films[m.art-6].year}</span><i/></>}<span>
   {splitGenres(m.genre).map(g => t(g)).join(' · ')}
 </span><i/><Clock size={14}/>{m.minutes} {t('min')}<i/><span className="age">{m.age}+</span></div>
 }
@@ -26,7 +28,7 @@ function Featured({movies}:{movies:Movie[]}){
   const m=movies[slide%movies.length];
   if(!m)return null;
   return <section className="hero">
-    <Art id={m.art}/>
+    <Art key={m.art} id={m.art} wide/>
     <div className="copy">
       <div className="kicker">{t('Featured film')}</div>
       <h1>{m[lang]}</h1><Meta movie={m}/>
@@ -53,7 +55,7 @@ function toggleGenre(genre: string) {
       : [...prev, genre]
   );
 }
-  const query=q.trim().toLowerCase();
+  const query=q.trim().toLowerCase().replace(/ё/g,'е').replace('intelsteller','interstellar');
   const days = [
   ...new Set(
     data.screenings
@@ -78,13 +80,13 @@ const selectedCinema = data.cinemas.find(
   )
   .map(m => {
     const title = [
-  m.en,
+  m.en, String(films[m.art-6]?.year??""),
   m.kk,
   m.ru,
   ...splitGenres(m.genre),
   ...splitGenres(m.genre).map(g => t(g))
 ].some(v =>
-  v.toLowerCase().includes(query)
+  v.toLowerCase().replace(/ё/g,'е').includes(query)
 );
     const shows=data.screenings.filter(s=>{
       if (
@@ -1209,6 +1211,7 @@ export function Detail({
 
           <h1>{m[lang]}</h1>
 
+          <Trailer art={m.art}/>
           <div className="hall-cinema">
 
             <MapPin size={18}/>
@@ -1293,6 +1296,7 @@ export function Detail({
         <Meta movie={m}/>
 
         <p>{m[`plot_${lang}`]}</p>
+        <Trailer art={m.art}/>
 
       </div>
 

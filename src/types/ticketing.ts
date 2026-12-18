@@ -12,7 +12,7 @@ export type Ticket = Titles & Pick<Screening,'starts'|'hall'|'audio'> & Cinema &
 };
 export type Seat = {id:string; row:string; row_no:number; seat:number; taken:boolean};
 export type TicketTier = Pick<Screening,'id'>;
-export const genres = ['Sci-fi','Action','Adventure','Romance','Thriller','Animation','Drama','Comedy'];
+export const genres = ['Sci-fi','Action','Adventure','Romance','Thriller','Animation','Drama','Comedy','Horror','Family','Crime'];
 export function splitGenres(value: string = '') {
   return value
     .split(',')

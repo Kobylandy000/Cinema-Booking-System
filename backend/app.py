@@ -30,7 +30,7 @@ SEATS = [
     for row, count in ROW_COUNTS.items()
     for n in range(1, count + 1)
 ]
-GENRES = ("Sci-fi", "Action", "Adventure", "Romance", "Thriller", "Animation", "Drama", "Comedy")
+GENRES = ("Sci-fi", "Action", "Adventure", "Romance", "Thriller", "Animation", "Drama", "Comedy", "Horror", "Family", "Crime")
 FIELDS = {
     "movies": ("en","kk","ru","genre","minutes","age","art","plot_en","plot_kk","plot_ru"),
     "cinemas": ("name","address"),
@@ -124,7 +124,7 @@ def validate(kind, d, pk):
                 require(not g.db.execute("SELECT 1 FROM screenings WHERE movie_id=?",(pk,)).fetchone(),
                         "This item is in use",409)
         return (*(field(d,k,65) for k in ('en','kk','ru')),movie_genres,minutes,
-                number(d,'age',0,21),number(d,'art',0,5),*(field(d,'plot_'+k,450) for k in ('en','kk','ru')))
+                number(d,'age',0,21),number(d,'art',0,31),*(field(d,'plot_'+k,450) for k in ('en','kk','ru')))
     mid,cid,hall = number(d,'movie_id'),number(d,'cinema_id'),number(d,'hall',1,99)
     movie = one('SELECT minutes FROM movies WHERE id=?',(mid,))
     one('SELECT id FROM cinemas WHERE id=?',(cid,))
@@ -158,6 +158,8 @@ def create_app(folder=None):
                       MAX_CONTENT_LENGTH=32768,SESSION_COOKIE_NAME="qatar_session",
                       SESSION_COOKIE_SAMESITE="Strict",SESSION_COOKIE_HTTPONLY=True,
                       TRUSTED_HOSTS=['localhost','127.0.0.1'])
+    from .media import install
+    install(app,folder)
     db = connect(app.config['DATABASE'])
     try:
         initialize(db)
@@ -206,7 +208,7 @@ def create_app(folder=None):
             else:
                 g.db.rollback()
         resp.headers['X-Content-Type-Options']='nosniff'
-        resp.headers['Content-Security-Policy']="default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
+        resp.headers['Content-Security-Policy']="default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'"
         return resp
 
     @app.teardown_request

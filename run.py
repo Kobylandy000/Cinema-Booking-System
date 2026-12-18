@@ -60,6 +60,8 @@ def main():
                 raise
     else:
         raise SystemExit("No free port. Try python run.py --port 5200")
+    from backend.media import warm_cache
+    warm_cache(app)
     watcher = None
     if args.dev:
         watcher = subprocess.Popen(['node','node_modules/vite/bin/vite.js','build','--watch'])

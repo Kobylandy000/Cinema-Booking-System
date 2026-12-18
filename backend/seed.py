@@ -4,32 +4,9 @@ import secrets
 from werkzeug.security import generate_password_hash
 
 ADMIN = "admin@qatar.local"
-FILMS = [
-    ("Orbit of Dust", "Тозаң орбитасы", "Орбита пыли", "Sci-fi", 122, 12, 0,
-     "Stranded on a desert moon, a pilot follows a radio signal that carries her own voice.",
-     "Шөлді серікте жалғыз қалған ұшқыш радиодан өз дауысын естіп, сигналдың көзін іздейді.",
-     "На пустынном спутнике пилот слышит по радио свой голос и отправляется на поиски источника сигнала."),
-    ("Last Turn", "Соңғы бұрылыс", "Последний поворот", "Action", 108, 16, 1,
-     "An Almaty courier has one night to return a stolen race car before the city wakes up.",
-     "Алматылық курьер таң атқанша ұрланған жарыс көлігін қайтарып үлгеруі керек.",
-     "У курьера из Алматы есть одна ночь, чтобы вернуть угнанный гоночный автомобиль."),
-    ("Wind of the Steppe", "Дала желі", "Ветер степи", "Adventure", 115, 6, 2,
-     "A young rider crosses the mountains to bring her family's horses home before the first snow.",
-     "Жас шабандоз алғашқы қар түскенше үйірді ауылға жеткізу үшін тау асады.",
-     "Юная наездница пересекает горы, чтобы вернуть табун домой до первого снега."),
-    ("One More Summer", "Тағы бір жаз", "Ещё одно лето", "Romance", 96, 12, 3,
-     "Two old friends meet on the last evening of summer and revisit the places they once loved.",
-     "Екі дос жаздың соңғы кешінде кездесіп, бала күнгі сүйікті жерлерін аралайды.",
-     "Старые друзья встречаются в последний вечер лета и гуляют по любимым местам детства."),
-    ("Blue Silence", "Көк мұз", "Синяя тишина", "Thriller", 104, 16, 4,
-     "A climber finds fresh footprints on a glacier closed to visitors for twenty years.",
-     "Альпинист жиырма жыл бойы жабық тұрған мұздықтан жаңа іздерді байқайды.",
-     "Альпинист находит свежие следы на леднике, закрытом для туристов уже двадцать лет."),
-    ("Piko Takes Flight", "Пиконың алғашқы ұшуы", "Первый полёт Пико", "Animation", 88, 0, 5,
-     "A tiny repair robot builds wings and sets off to find the forest's missing birds.",
-     "Кішкентай робот өзіне қанат жасап, орманнан жоғалған құстарды іздеуге аттанады.",
-     "Маленький робот мастерит крылья и летит на поиски пропавших лесных птиц.")
-]
+from .media import FILMS as CATALOG
+FILMS = [(m['en'],m['kk'],m['ru'],m['genre'],m['minutes'],m['age'],i+6,
+          m['plot_en'],m['plot_kk'],m['plot_ru']) for i,m in enumerate(CATALOG)]
 
 
 def reset_admin(db):
@@ -56,12 +33,12 @@ def initialize(db):
             return
         for day in range(14):
             date = (now + timedelta(days=day)).date()
-            for m in db.execute('SELECT id FROM movies WHERE id<=6'):
+            for m in db.execute('SELECT id FROM movies WHERE id<=26'):
                 for c in db.execute('SELECT id FROM cinemas WHERE id<=2'):
                     for slot in range(2):
                         hour = (11 if slot == 0 else 18) + (m[0]+c[0]) % 4
                         start = f"{date}T{hour:02d}:30"
                         if start > now.isoformat(timespec='minutes'):
                             db.execute("INSERT OR IGNORE INTO screenings VALUES(NULL,?,?,?,?,?,?)",
-                                (m[0], c[0], m[0], start, 1600+slot*800+c[0]*200,
+                                (m[0], c[0], m[0], start, 2000,
                                  ['kk','en','ru'][(m[0]+c[0]+slot+day)%3]))

@@ -31,7 +31,7 @@ class CinemaTest(unittest.TestCase):
         return dict(name='Demo',email=f'user{i}@example.org',password='Test-password',role='admin')
 
     def book(self,c,seats,**kwargs):
-        data={**self.s,'screening_id':self.s['id'],'seats':seats,**kwargs}
+        data={**self.s,'screening_id':self.s['id'],'seats':seats,'payment_method':'kaspi','ticket_types':{v:'adult' for v in seats if isinstance(v,str)},**kwargs}
         return c.post('/api/bookings',json=data)
 
     def test_auth_and_profile(self):
@@ -48,10 +48,10 @@ class CinemaTest(unittest.TestCase):
     def test_cancel_and_ownership(self):
         book=self.book(self.user,['A1','A2'],total=1)
         self.assertEqual(book.status_code,201)
-        self.assertEqual(self.user.get('/api/bookings').json[0]['total'],self.s['price']*2)
+        self.assertEqual(self.user.get('/api/bookings').json[0]['total'],4000)
         self.assertEqual(self.other.get('/api/bookings').json,[])
         self.assertEqual(self.book(self.other,['B4','A2']).status_code,409)
-        self.assertFalse(self.user.get(self.base).json[13]['taken'])
+        self.assertFalse(self.user.get(self.base).json[18]['taken'])
         self.assertEqual(len(self.admin.get('/api/admin/bookings').json),1)
         path='/api/bookings/'+str(book.json['id'])+'/cancel'
         self.assertEqual(self.other.post(path).status_code,403)

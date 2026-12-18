@@ -1,4 +1,5 @@
-export const kk:Record<string,string> = {
+export const kk:Record<string,string> = {"Horror": "Қорқынышты фильм", "Family": "Отбасылық", "Crime": "Қылмыс",
+
 "Schedule": "Сеанстар кестесі",
 "Attention!": "Назар аударыңыз!",
 

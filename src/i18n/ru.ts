@@ -1,4 +1,5 @@
-export const ru:Record<string,string> = {
+export const ru:Record<string,string> = {"Horror": "Ужасы", "Family": "Семейный", "Crime": "Криминал",
+
 "Schedule": "Расписание",
 "Attention!": "Внимание!",
 
