@@ -5,7 +5,7 @@ export default function Art({id,wide=false}:{id:number;wide?:boolean}){
   const {lang}=useI18n();
   const [failed,setFailed]=useState('');
   const film=films[id-6];
-  const src='/artwork/'+(id-6)+'/'+(wide?'background':'poster?v=2');
+  const src='/artwork/'+(id-6)+'/'+(wide?'background':'poster?v=3');
   if(film)return <div aria-hidden="true" key={src} className="art cinemaArt">
     <span>{film[lang]} · {film.year}</span>
     {failed!==src&&<img key={src} src={src} loading={wide?'eager':'lazy'} alt="" onLoad={({currentTarget:img})=>{

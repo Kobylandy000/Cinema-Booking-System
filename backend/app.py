@@ -124,7 +124,7 @@ def validate(kind, d, pk):
                 require(not g.db.execute("SELECT 1 FROM screenings WHERE movie_id=?",(pk,)).fetchone(),
                         "This item is in use",409)
         return (*(field(d,k,65) for k in ('en','kk','ru')),movie_genres,minutes,
-                number(d,'age',0,21),number(d,'art',0,31),*(field(d,'plot_'+k,450) for k in ('en','kk','ru')))
+                number(d,'age',0,21),number(d,'art',0,47),*(field(d,'plot_'+k,450) for k in ('en','kk','ru')))
     mid,cid,hall = number(d,'movie_id'),number(d,'cinema_id'),number(d,'hall',1,99)
     movie = one('SELECT minutes FROM movies WHERE id=?',(mid,))
     one('SELECT id FROM cinemas WHERE id=?',(cid,))
