@@ -1,4 +1,86 @@
 export const ru:Record<string,string> = {
+"Schedule": "Расписание",
+"Attention!": "Внимание!",
+
+"Late screening warning":
+  "Несовершеннолетние допускаются на фильмы 18+ и сеансы, которые заканчиваются после 22:00, только в сопровождении законных представителей.",
+
+"Continue": "Продолжить",
+
+"Student ticket warning":
+  "При себе необходимо иметь студенческий билет",
+
+"Student ticket requirement":
+  "При входе предъявите студенческий билет",
+
+"Child ticket warning":
+  "Детский билет",
+
+"Child ticket requirement":
+  "Билет предназначен для детей от 5 до 16 лет",
+"All genres": "Все жанры",
+"Genres": "Жанры",
+"Choose at least one genre": "Выберите хотя бы один жанр",
+"Standard (16+)": "Стандарт (с 16 лет)",
+
+"Invalid ticket type for this seat":
+  "Недопустимый тип билета для этого места",
+"Processing payment": "Обработка оплаты...",
+
+"Payment successful": "Оплата успешно прошла!",
+
+"Your tickets have been booked":
+  "Ваши билеты успешно забронированы",
+
+"Returning to home page":
+  "Переход на главную страницу...",
+
+"Demo payment starts automatically in 5 seconds":
+  "Демооплата начнётся автоматически через 5 секунд",
+
+"Demo payment": "Демонстрационная оплата",
+  "Payment": "Оплата",
+
+  "Payment method": "Способ оплаты",
+
+  "Card payment": "Оплата картой",
+
+  "Card number": "Номер карты",
+
+  "Expiry date": "Срок действия",
+
+  "Send ticket by email": "Отправить билет на e-mail",
+
+  "Tickets: {n}": "Билетов: {n}",
+
+  "Row": "Ряд",
+
+  "Seat": "Место",
+
+  "Order cost": "Стоимость заказа",
+
+  "Pay": "Оплатить",
+
+  "Choose a payment method": "Выберите способ оплаты",
+
+  "Demo payment. No real money is charged":
+    "Демонстрационная оплата. Деньги не списываются",
+
+  "Use test card only":
+    "Используйте только тестовую карту",
+
+  "Demo QR. Do not transfer money":
+    "Демонстрационный QR. Не переводите деньги",
+
+  "Email sent": "Билет отправлен на электронную почту",
+
+  "Email not sent":
+    "Бронь создана, но письмо не отправлено",
+  "Choose ticket type": "Выберите тип билета",
+  "Adult": "Взрослый",
+  "Student": "Студенческий",
+  "Child (3–12 years)": "Детский (с 3 до 12 лет)",
+  "Total": "Итого",
   "Movies": "Фильмы",
   "My tickets": "Мои билеты",
   "Admin": "Админ",

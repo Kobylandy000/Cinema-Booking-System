@@ -18,7 +18,29 @@ export const LANGS: { code: Lang; short: string; name: string; locale: string }[
   { code: 'ru', short: 'РУС', name: 'Русский', locale: 'ru-RU' },
   { code: 'en', short: 'ENG', name: 'English', locale: 'en-GB' },
 ];
-const DICTS: Record<Lang, Dictionary> = { en: {}, ru, kk };
+const DICTS: Record<Lang, Dictionary> = {
+  en: {
+
+    "Late screening warning":
+      "Minors are admitted to 18+ films and screenings that end after 22:00 only when accompanied by their legal representatives.",
+
+    "Student ticket warning":
+      "You must have your student ID with you",
+
+    "Student ticket requirement":
+      "Please present your student ID at the entrance",
+
+    "Child ticket warning":
+      "Child ticket",
+
+    "Child ticket requirement":
+      "This ticket is intended for children aged 5 to 16"
+
+  },
+
+  ru,
+  kk
+};
 const STORAGE_KEY = 'qatar-lang';
 
 type Vars = Record<string, string | number | null | undefined>;
@@ -45,7 +67,12 @@ const fill = (text: string, vars?: Vars) =>
 
 /** Translate an English text into the current language. */
 export function t(text: string, vars?: Vars): string {
-  const found = current === 'en' ? undefined : Object.prototype.hasOwnProperty.call(DICTS[current],text) ? DICTS[current][text] : undefined;
+  const found =
+  Object.prototype.hasOwnProperty.call(
+    DICTS[current], text
+  )
+    ? DICTS[current][text]
+    : undefined;
   const value = Array.isArray(found) ? found[found.length - 1] : found;
   return fill(value ?? text, vars);
 }

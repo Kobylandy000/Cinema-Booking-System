@@ -1,4 +1,86 @@
 export const kk:Record<string,string> = {
+"Schedule": "Сеанстар кестесі",
+"Attention!": "Назар аударыңыз!",
+
+"Late screening warning":
+  "Кәмелетке толмағандарға 18+ фильмдеріне және сағат 22:00-ден кейін аяқталатын сеанстарға тек заңды өкілдерінің сүйемелдеуімен кіруге рұқсат етіледі.",
+
+"Continue": "Жалғастыру",
+
+"Student ticket warning":
+  "Студенттік билет өзіңізбен бірге болуы қажет",
+
+"Student ticket requirement":
+  "Кіреберісте студенттік билетіңізді көрсетіңіз",
+
+"Child ticket warning":
+  "Балалар билеті",
+
+"Child ticket requirement":
+  "Билет 5 пен 16 жас аралығындағы балаларға арналған",
+"All genres": "Барлық жанрлар",
+"Genres": "Жанрлар",
+"Choose at least one genre": "Кемінде бір жанрды таңдаңыз",
+"Standard (16+)": "Стандарт (16 жастан бастап)",
+
+"Invalid ticket type for this seat":
+  "Бұл орынға билет түрі сәйкес келмейді",
+"Processing payment": "Төлем өңделуде...",
+
+"Payment successful": "Төлем сәтті аяқталды!",
+
+"Your tickets have been booked":
+  "Билеттеріңіз сәтті броньдалды",
+
+"Returning to home page":
+  "Басты бетке өтуде...",
+
+"Demo payment starts automatically in 5 seconds":
+  "Демо төлем 5 секундтан кейін автоматты түрде басталады",
+
+"Demo payment": "Демонстрациялық төлем",
+  "Payment": "Төлем",
+
+  "Payment method": "Төлем әдісі",
+
+  "Card payment": "Картамен төлеу",
+
+  "Card number": "Карта нөмірі",
+
+  "Expiry date": "Жарамдылық мерзімі",
+
+  "Send ticket by email": "Билетті электрондық поштаға жіберу",
+
+  "Tickets: {n}": "Билет саны: {n}",
+
+  "Row": "Қатар",
+
+  "Seat": "Орын",
+
+  "Order cost": "Тапсырыс құны",
+
+  "Pay": "Төлеу",
+
+  "Choose a payment method": "Төлем әдісін таңдаңыз",
+
+  "Demo payment. No real money is charged":
+    "Демонстрациялық төлем. Ақша алынбайды",
+
+  "Use test card only":
+    "Тек тестілік картаны қолданыңыз",
+
+  "Demo QR. Do not transfer money":
+    "Демонстрациялық QR. Ақша аудармаңыз",
+
+  "Email sent": "Билет электрондық поштаға жіберілді",
+
+  "Email not sent":
+    "Бронь жасалды, бірақ хат жіберілмеді",
+  "Choose ticket type": "Билет түрін таңдаңыз",
+  "Adult": "Ересектерге",
+  "Student": "Студенттерге",
+  "Child (3–12 years)": "Балаларға (3–12 жас)",
+  "Total": "Жалпы сома",
   "Movies": "Фильмдер",
   "My tickets": "Билеттерім",
   "Admin": "Әкімші",

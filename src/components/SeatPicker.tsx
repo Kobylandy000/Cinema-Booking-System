@@ -14,7 +14,8 @@ interface SeatPickerProps {
   reloadKey?: number;
 }
 
-const seatLabel = (seat: Seat) => `${seat.row}${seat.seat}`;
+const seatLabel = (seat: Seat) =>
+  `${t('Row')} ${seat.row_no}, ${t('Seat')} ${seat.seat}`;
 
 export default function SeatPicker({ tier, maxSeats, selectedIds, onChange, reloadKey = 0 }: SeatPickerProps) {
   useI18n(); // re-render when the language changes
@@ -59,7 +60,10 @@ export default function SeatPicker({ tier, maxSeats, selectedIds, onChange, relo
     for (const seat of seats) {
       let row = byRow.get(seat.row_no);
       if (!row) {
-        row = { label: seat.row, seats: [] };
+        row = {
+  label: String(seat.row_no),
+  seats: []
+};
         byRow.set(seat.row_no, row);
       }
       row.seats.push(seat);
@@ -67,8 +71,6 @@ export default function SeatPicker({ tier, maxSeats, selectedIds, onChange, relo
     return [...byRow.entries()].sort((a, b) => a[0] - b[0]).map(([, row]) => row);
   }, [seats]);
 
-  const seatsPerRow = useMemo(() => seats.reduce((max, s) => Math.max(max, s.seat), 0), [seats]);
-  const aisleAfter = Math.ceil(seatsPerRow / 2);
   const freeCount = useMemo(() => seats.filter((s) => !s.taken).length, [seats]);
   const byId = useMemo(() => new Map(seats.map((s) => [s.id, s])), [seats]);
 
@@ -92,12 +94,27 @@ export default function SeatPicker({ tier, maxSeats, selectedIds, onChange, relo
     <p>{t('Free')} {freeCount} · {t('Maximum')} {maxSeats}</p>
     <div className="screen">{t('Screen')}</div>
     <div className="gridseats" role="group" aria-label={t('Seats')}>
-      {rows.map(row=><div className="seatrow" key={row.label}>
+      {rows.map(row => <div
+  className={
+    'seatrow ' +
+    (Number(row.label) >= 7
+      ? 'vip-row vip-row-' + row.label
+      : 'regular-row')
+  }
+  key={row.label}
+>
         <small>{row.label}</small>
         {row.seats.map(seat=>{
           const selected=selectedIds.includes(seat.id);
           return <button key={seat.id} type="button"
-            className={(seat.taken?'taken':selected?'picked':'')+(seat.seat===aisleAfter?' aisle':'')}
+            className={
+  (seat.taken
+    ? 'taken'
+    : selected
+      ? 'picked'
+      : '')
+  + (seat.row_no >= 7 ? ' vip' : '')
+}
             disabled={seat.taken||(!selected&&selectedIds.length>=maxSeats)}
             aria-label={seatLabel(seat)+(seat.taken?' '+t('Taken'):'')}
             aria-pressed={selected} onClick={()=>toggle(seat)}>{seat.seat}</button>
@@ -105,7 +122,12 @@ export default function SeatPicker({ tier, maxSeats, selectedIds, onChange, relo
         <small>{row.label}</small>
       </div>)}
     </div>
-    <div className="legend"><span>{t('Free')}</span><span>{t('Your choice')}</span><span>{t('Taken')}</span></div>
+    <div className="legend">
+  <span>{t('Free')}</span>
+  <span>{t('Your choice')}</span>
+  <span>{t('Taken')}</span>
+  <span>VIP</span>
+</div>
     {!!selectedIds.length&&<p className="between">{selectedIds.map(id=>byId.get(id)).map(s=>s&&seatLabel(s)).join(', ')}
       <button onClick={()=>onChange([])}>{t('Clear')}</button></p>}
   </section>

@@ -2,7 +2,15 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {PenLine,Trash2,Plus,X} from 'lucide-react';
 import {useI18n,LANGS} from '@/i18n';
 import {api,message,price,day,time} from '@/lib/bookingApi';
-import {genres,type User,type Catalog,type Movie,type Cinema,type Screening} from '@/types/ticketing';
+import {
+  genres,
+  splitGenres,
+  type User,
+  type Catalog,
+  type Movie,
+  type Cinema,
+  type Screening
+} from '@/types/ticketing';
 import Tickets from './Tickets';
 
 const tabs=['movies','cinemas','screenings','bookings','users'] as const;
@@ -16,9 +24,43 @@ function Editor({kind,row,data,close,refresh}:{kind:Kind;row:Entry;data:Catalog;
   async function save(e:FormEvent<HTMLFormElement>){
     e.preventDefault();setBusy(true);setErr('');
     const payload:Record<string,string|number>={};
-    new FormData(e.currentTarget).forEach((v,k)=>{
-      payload[k]=['age','minutes','art','hall','price','movie_id','cinema_id'].includes(k)?Number(v):String(v);
-    });
+    const formData = new FormData(e.currentTarget);
+
+formData.forEach((v, k) => {
+
+  if (k !== 'genre') {
+
+    payload[k] = [
+      'age',
+      'minutes',
+      'art',
+      'hall',
+      'price',
+      'movie_id',
+      'cinema_id'
+    ].includes(k)
+      ? Number(v)
+      : String(v);
+
+  }
+
+});
+
+if (kind === 'movies') {
+
+  const selected = formData
+    .getAll('genre')
+    .map(String);
+
+  if (!selected.length) {
+    setErr('Choose at least one genre');
+    setBusy(false);
+    return;
+  }
+
+  payload.genre = selected.join(', ');
+
+}
     try{
       await api('admin/'+kind+(row.id?'/'+row.id:''),row.id?'PUT':'POST',payload);
       close();refresh()
@@ -32,7 +74,37 @@ function Editor({kind,row,data,close,refresh}:{kind:Kind;row:Entry;data:Catalog;
         <input name={l.code} defaultValue={row[l.code]} required maxLength={65}/></label>)}
       {LANGS.map(l=><label key={l.code}>{t('Description')} ({l.name})
         <textarea name={'plot_'+l.code} defaultValue={row[`plot_${l.code}`]} required maxLength={450}/></label>)}
-      <label>{t('Genre')}<select name="genre" defaultValue={row.genre}>{genres.map(g=><option key={g} value={g}>{t(g)}</option>)}</select></label>
+      <div className="admin-genres wide">
+
+  <label>{t('Genres')}</label>
+
+  <div className="admin-genre-grid">
+
+    {genres.map(genre => (
+
+      <label
+        key={genre}
+        className="admin-genre-option"
+      >
+
+        <input
+          type="checkbox"
+          name="genre"
+          value={genre}
+          defaultChecked={
+            splitGenres(row.genre).includes(genre)
+          }
+        />
+
+        <span>{t(genre)}</span>
+
+      </label>
+
+    ))}
+
+  </div>
+
+</div>
       <label>{t('Duration')} ({t('min')})<input type="number" min={1} max={300} required name="minutes" defaultValue={row.minutes??100}/></label>
       <label>{t('Age limit')}<input type="number" min={0} max={21} required name="age" defaultValue={row.age??12}/></label>
       <label>{t('Image')}<select name="art" defaultValue={row.art}>{['Space','Car','Rider','Couple','Mountain','Robot'].map((item,i)=><option key={i} value={i}>{t(item)}</option>)}</select></label>
@@ -76,7 +148,7 @@ export default function Admin({user}:{user:User}){
   }
   function open(item:Entry){edit(item);setErr('');window.scrollTo(0,0)}
   function matches(value:string){return value.toLowerCase().includes(q.trim().toLowerCase())}
-  const items=data?.movies.map(m=>({id:m.id,title:m[lang],detail:t(m.genre)+' · '+m.minutes+' '+t('min'),entry:m}))||[];
+  const items=data?.movies.map(m=>({id:m.id,title:m[lang],detail:splitGenres(m.genre).map(g => t(g)).join(' · ')+' · '+m.minutes+' '+t('min'),entry:m}))||[];
   const list:{id:number;title:string;detail:string;entry:Entry}[]=!data?[]:tab==='movies'?items:tab==='cinemas'?
     data.cinemas.map(c=>({id:c.id,title:c.name,detail:c.address,entry:c})):
     data.screenings.map(s=>({id:s.id,title:data.movies.find(m=>m.id===s.movie_id)![lang]+' · '+data.cinemas.find(c=>c.id===s.cinema_id)!.name,

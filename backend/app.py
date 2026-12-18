@@ -5,13 +5,31 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+import os
+import smtplib
+from email.message import EmailMessage
 from flask import Flask, g, request, session, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.exceptions import HTTPException
 from .seed import initialize, ADMIN
 
 ROOT = Path(__file__).resolve().parents[1]
-SEATS = [row+str(n) for row in "ABCDEF" for n in range(1, 11)]
+ROW_COUNTS = {
+    'A': 15,
+    'B': 15,
+    'C': 15,
+    'D': 15,
+    'E': 15,
+    'F': 15,
+    'G': 12,
+    'H': 8
+}
+
+SEATS = [
+    row + str(n)
+    for row, count in ROW_COUNTS.items()
+    for n in range(1, count + 1)
+]
 GENRES = ("Sci-fi", "Action", "Adventure", "Romance", "Thriller", "Animation", "Drama", "Comedy")
 FIELDS = {
     "movies": ("en","kk","ru","genre","minutes","age","art","plot_en","plot_kk","plot_ru"),
@@ -87,14 +105,25 @@ def validate(kind, d, pk):
     if kind == 'cinemas':
         return field(d,"name",50),field(d,"address",140)
     if kind == 'movies':
-        require(d.get('genre') in GENRES)
+        selected_genres = [
+            item.strip()
+            for item in field(d, 'genre', 200).split(',')
+            if item.strip()
+        ]
+
+        require(
+            len(selected_genres) > 0
+            and all(item in GENRES for item in selected_genres)
+        )
+
+        movie_genres = ', '.join(dict.fromkeys(selected_genres))
         minutes = number(d,'minutes',1,300)
         if pk:
             prev = one("SELECT minutes FROM movies WHERE id=?",(pk,))
             if minutes != prev['minutes']:
                 require(not g.db.execute("SELECT 1 FROM screenings WHERE movie_id=?",(pk,)).fetchone(),
                         "This item is in use",409)
-        return (*(field(d,k,65) for k in ('en','kk','ru')),d['genre'],minutes,
+        return (*(field(d,k,65) for k in ('en','kk','ru')),movie_genres,minutes,
                 number(d,'age',0,21),number(d,'art',0,5),*(field(d,'plot_'+k,450) for k in ('en','kk','ru')))
     mid,cid,hall = number(d,'movie_id'),number(d,'cinema_id'),number(d,'hall',1,99)
     movie = one('SELECT minutes FROM movies WHERE id=?',(mid,))
@@ -236,7 +265,7 @@ def create_app(folder=None):
         cutoff = '' if request.path.startswith('/api/admin/') else stamp
         return dict(movies=rows('SELECT * FROM movies ORDER BY id'),
                     cinemas=rows('SELECT * FROM cinemas ORDER BY id'),
-                    screenings=rows("""SELECT s.*,60-(SELECT count(*) FROM booking_seats bs
+                    screenings=rows("""SELECT s.*,110-(SELECT count(*) FROM booking_seats bs
                          WHERE bs.screening_id=s.id AND released=0) AS free
                          FROM screenings s WHERE starts>? ORDER BY starts,id""",(cutoff,)), now=stamp)
 
@@ -251,24 +280,174 @@ def create_app(folder=None):
     @private
     def book():
         d = body()
-        sid = number(d,'screening_id')
+        sid = number(d, 'screening_id')
         seats = d.get('seats')
-        require(type(seats) is list and 1<=len(seats)<=8 and
-                all(s in SEATS for s in seats) and len(seats)==len(set(seats)), "Choose 1 to 8 different seats")
-        show = one("SELECT * FROM screenings WHERE id=?",(sid,))
-        require(show['starts']>now(),"Screening has started",409)
-        require(all(d.get(k)==show[k] for k in ('starts','price','movie_id','cinema_id','hall','audio')),
-                "Screening changed. Reload the page",409)
-        code = 'QC-'+secrets.token_hex(5).upper()
-        bid = g.db.execute("INSERT INTO bookings(code,user_id,screening_id,total) VALUES(?,?,?,?)",
-                  (code,g.user['id'],sid,show['price']*len(seats))).lastrowid
-        try:
-            g.db.executemany("INSERT INTO booking_seats(booking_id,screening_id,seat) VALUES(?,?,?)",
-                              [(bid,sid,s) for s in seats])
-        except sqlite3.IntegrityError:
-            raise Problem("A seat was just taken. Choose again",409)
-        return {"id":bid,"code":code},201
 
+        require(
+            type(seats) is list
+            and 1 <= len(seats) <= 8
+            and all(s in SEATS for s in seats)
+            and len(seats) == len(set(seats)),
+            "Choose 1 to 8 different seats"
+        )
+
+        show = one("SELECT * FROM screenings WHERE id=?", (sid,))
+
+        require(show['starts'] > now(), "Screening has started", 409)
+
+        require(
+            all(d.get(k) == show[k] for k in
+                ('starts', 'price', 'movie_id', 'cinema_id', 'hall', 'audio')),
+            "Screening changed. Reload the page", 409
+        )
+        payment_method = d.get('payment_method')
+
+        require(
+            payment_method in ('card', 'apple', 'kaspi'),
+            "Choose a payment method"
+        )
+        ticket_prices = {
+            'adult': 2000,
+            'student': 1600,
+            'child': 1200,
+            'standard': 8000
+        }
+
+        ticket_types = d.get('ticket_types')
+
+        require(
+            type(ticket_types) is dict
+            and set(ticket_types) == set(seats)
+            and all(
+                isinstance(v, str) and v in ticket_prices
+                for v in ticket_types.values()
+            ),
+            "Choose a ticket type for every seat"
+        )
+        require(
+            all(
+                (ticket_types[s] == 'standard')
+                == (s[0] in ('G', 'H'))
+                for s in seats
+            ),
+            "Invalid ticket type for this seat"
+        )
+        total = sum(
+            ticket_prices[ticket_types[s]]
+            for s in seats
+        )
+
+        code = 'QC-' + secrets.token_hex(5).upper()
+
+        bid = g.db.execute(
+            "INSERT INTO bookings(code,user_id,screening_id,total) VALUES(?,?,?,?)",
+            (code, g.user['id'], sid, total)
+        ).lastrowid
+
+        try:
+            g.db.executemany(
+                "INSERT INTO booking_seats(booking_id,screening_id,seat) VALUES(?,?,?)",
+                [(bid, sid, s) for s in seats]
+            )
+        except sqlite3.IntegrityError:
+            raise Problem("A seat was just taken. Choose again", 409)
+
+        return {"id": bid, "code": code}, 201
+    @app.post('/api/bookings/<int:bid>/email')
+    @private
+    def send_ticket_email(bid):
+
+        d = body()
+
+        email = field(d, 'email', 160)
+
+        require(
+            re.fullmatch(
+                r'[^\s@]+@[^\s@]+\.[^\s@]+',
+                email
+            ),
+            "Invalid email"
+        )
+
+        booking = one("""
+            SELECT
+                b.code,
+                b.total,
+                m.en AS movie,
+                s.starts,
+                s.hall,
+                c.name AS cinema,
+
+                (
+                    SELECT group_concat(bs.seat, ', ')
+                    FROM booking_seats bs
+                    WHERE bs.booking_id = b.id
+                ) AS seats
+
+            FROM bookings b
+
+            JOIN screenings s
+                ON s.id = b.screening_id
+
+            JOIN movies m
+                ON m.id = s.movie_id
+
+            JOIN cinemas c
+                ON c.id = s.cinema_id
+
+            WHERE b.id = ?
+              AND b.user_id = ?
+              AND b.cancelled = 0
+
+        """, (bid, g.user['id']))
+
+        host = os.getenv('QC_SMTP_HOST')
+        sender = os.getenv('QC_SMTP_USER')
+        password = os.getenv('QC_SMTP_PASSWORD')
+
+        if not host or not sender or not password:
+            return {"sent": False}
+
+        msg = EmailMessage()
+
+        msg['Subject'] = 'Qatar Cinema - Your ticket'
+        msg['From'] = sender
+        msg['To'] = email
+
+        msg.set_content(f"""
+QATAR CINEMA
+
+Booking confirmed!
+
+Booking code: {booking['code']}
+Movie: {booking['movie']}
+Cinema: {booking['cinema']}
+Date: {booking['starts']}
+Hall: {booking['hall']}
+Seats: {booking['seats']}
+Total: {booking['total']} KZT
+
+Demo booking - No real payment.
+
+Thank you for choosing Qatar Cinema!
+        """)
+
+        try:
+
+            with smtplib.SMTP_SSL(
+                host,
+                465,
+                timeout=10
+            ) as smtp:
+
+                smtp.login(sender, password)
+                smtp.send_message(msg)
+
+            return {"sent": True}
+
+        except (OSError, smtplib.SMTPException):
+
+            return {"sent": False}
     @app.get('/api/admin/bookings')
     @app.get('/api/bookings')
     @private
