@@ -1,45 +1,50 @@
-export const kk:Record<string,string> = {"Horror": "Қорқынышты фильм", "Family": "Отбасылық", "Crime": "Қылмыс",
+export const kk: Record<string, string> = {
+  "Horror": "Қорқынышты фильм",
+  "Family": "Отбасылық",
+  "Crime": "Қылмыс",
 
-"Schedule": "Сеанстар кестесі",
-"Attention!": "Назар аударыңыз!",
+  "Schedule": "Сеанстар кестесі",
+  "Attention!": "Назар аударыңыз!",
 
-"Late screening warning":
-  "Кәмелетке толмағандарға 18+ фильмдеріне және сағат 22:00-ден кейін аяқталатын сеанстарға тек заңды өкілдерінің сүйемелдеуімен кіруге рұқсат етіледі.",
+  "Late screening warning":
+    "Кәмелетке толмағандарға 18+ фильмдеріне және сағат 22:00-ден кейін аяқталатын сеанстарға тек заңды өкілдерінің сүйемелдеуімен кіруге рұқсат етіледі.",
 
-"Continue": "Жалғастыру",
+  "Continue": "Жалғастыру",
 
-"Student ticket warning":
-  "Студенттік билет өзіңізбен бірге болуы қажет",
+  "Student ticket warning":
+    "Студенттік билет өзіңізбен бірге болуы қажет",
 
-"Student ticket requirement":
-  "Кіреберісте студенттік билетіңізді көрсетіңіз",
+  "Student ticket requirement":
+    "Кіреберісте студенттік билетіңізді көрсетіңіз",
 
-"Child ticket warning":
-  "Балалар билеті",
+  "Child ticket warning":
+    "Балалар билеті",
 
-"Child ticket requirement":
-  "Билет 5 пен 16 жас аралығындағы балаларға арналған",
-"All genres": "Барлық жанрлар",
-"Genres": "Жанрлар",
-"Choose at least one genre": "Кемінде бір жанрды таңдаңыз",
-"Standard (16+)": "Стандарт (16 жастан бастап)",
+  "Child ticket requirement":
+    "Билет 5 пен 16 жас аралығындағы балаларға арналған",
 
-"Invalid ticket type for this seat":
-  "Бұл орынға билет түрі сәйкес келмейді",
-"Processing payment": "Төлем өңделуде...",
+  "All genres": "Барлық жанрлар",
+  "Genres": "Жанрлар",
+  "Done": "Дайын",
+  "Choose at least one genre": "Кемінде бір жанрды таңдаңыз",
+  "Standard (16+)": "Стандарт (16 жастан бастап)",
 
-"Payment successful": "Төлем сәтті аяқталды!",
+  "Invalid ticket type for this seat":
+    "Бұл орынға билет түрі сәйкес келмейді",
+  "Processing payment": "Төлем өңделуде...",
 
-"Your tickets have been booked":
-  "Билеттеріңіз сәтті броньдалды",
+  "Payment successful": "Төлем сәтті аяқталды!",
 
-"Returning to home page":
-  "Басты бетке өтуде...",
+  "Your tickets have been booked":
+    "Билеттеріңіз сәтті броньдалды",
 
-"Demo payment starts automatically in 5 seconds":
-  "Демо төлем 5 секундтан кейін автоматты түрде басталады",
+  "Returning to home page":
+    "Басты бетке өтуде...",
 
-"Demo payment": "Демонстрациялық төлем",
+  "Demo payment starts automatically in 5 seconds":
+    "Демо төлем 5 секундтан кейін автоматты түрде басталады",
+
+  "Demo payment": "Демонстрациялық төлем",
   "Payment": "Төлем",
 
   "Payment method": "Төлем әдісі",
@@ -77,6 +82,7 @@ export const kk:Record<string,string> = {"Horror": "Қорқынышты фил�
 
   "Email not sent":
     "Бронь жасалды, бірақ хат жіберілмеді",
+
   "Choose ticket type": "Билет түрін таңдаңыз",
   "Adult": "Ересектерге",
   "Student": "Студенттерге",
@@ -150,7 +156,32 @@ export const kk:Record<string,string> = {"Horror": "Қорқынышты фил�
   "Confirmed": "Расталды",
   "Past": "Өткен сеанс",
   "Print ticket": "Билетті басып шығару",
+  "Save PDF": "PDF сақтау",
   "Cancel booking": "Броньнан бас тарту",
+  "Find a booking by code": "Код арқылы броньды табу",
+  "Guest lookup subtitle":
+    "Аккаунтсыз алдыңыз ба немесе басқа адамның билетін тексересіз бе? Бронь кодын және төлем кезіндегі электрондық поштаны енгізіңіз.",
+  "Booking code": "Бронь коды",
+  "Find booking": "Броньды табу",
+  "Found booking": "Табылған бронь",
+  "Kesh Member": "Kesh мүшесі",
+  "Account settings": "Аккаунт баптаулары",
+  "Kesh Bonus (10%)": "Kesh Bonus (10%)",
+  "Cashback history": "Кэшбэк тарихы",
+  "No cashback transactions yet. Earn 10% on every paid booking.":
+    "Әзірге кэшбэк операциялары жоқ. Төленген әр броньнан 10% жинаңыз.",
+  "Use Kesh Bonus": "Kesh Bonus қолдану",
+  "Available: {amount}": "Қолжетімді: {amount}",
+  "Cashback discount": "Кэшбэк жеңілдігі",
+  "Kesh Bonus discount": "Kesh Bonus жеңілдігі",
+  "Cinema tickets, reimagined.": "Кино билеттері — жаңа деңгейде.",
+  "Almaty, Kazakhstan": "Алматы, Қазақстан",
+  "Contact Kesh": "Kesh-пен байланысу",
+  "Explore": "Шолу",
+  "Terms & Conditions": "Шарттар мен ережелер",
+  "Privacy Policy": "Құпиялылық саясаты",
+  "Switch to light theme": "Ашық тақырыпқа ауысу",
+  "Switch to dark theme": "Қараңғы тақырыпқа ауысу",
   "Admin panel": "Әкімші панелі",
   "movies": "Фильмдер",
   "cinemas": "Кинотеатрлар",

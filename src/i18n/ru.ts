@@ -1,50 +1,55 @@
-export const ru:Record<string,string> = {"Horror": "Ужасы", "Family": "Семейный", "Crime": "Криминал",
+export const ru: Record<string, string> = {
+  "Horror": "Ужасы",
+  "Family": "Семейный",
+  "Crime": "Криминал",
 
-"Schedule": "Расписание",
-"Attention!": "Внимание!",
+  "Schedule": "Расписание",
+  "Attention!": "Внимание!",
 
-"Late screening warning":
-  "Несовершеннолетние допускаются на фильмы 18+ и сеансы, которые заканчиваются после 22:00, только в сопровождении законных представителей.",
+  "Late screening warning":
+    "Несовершеннолетние допускаются на фильмы 18+ и сеансы, которые заканчиваются после 22:00, только в сопровождении законных представителей.",
 
-"Continue": "Продолжить",
+  "Continue": "Продолжить",
 
-"Student ticket warning":
-  "При себе необходимо иметь студенческий билет",
+  "Student ticket warning":
+    "При себе необходимо иметь студенческий билет",
 
-"Student ticket requirement":
-  "При входе предъявите студенческий билет",
+  "Student ticket requirement":
+    "При входе предъявите студенческий билет",
 
-"Child ticket warning":
-  "Детский билет",
+  "Child ticket warning":
+    "Детский билет",
 
-"Child ticket requirement":
-  "Билет предназначен для детей от 5 до 16 лет",
-"All genres": "Все жанры",
-"Genres": "Жанры",
-"Choose at least one genre": "Выберите хотя бы один жанр",
-"Standard (16+)": "Стандарт (с 16 лет)",
+  "Child ticket requirement":
+    "Билет предназначен для детей от 5 до 16 лет",
 
-"Invalid ticket type for this seat":
-  "Недопустимый тип билета для этого места",
-"Processing payment": "Обработка оплаты...",
+  "All genres": "Все жанры",
+  "Genres": "Жанры",
+  "Done": "Готово",
+  "Choose at least one genre": "Выберите хотя бы один жанр",
+  "Standard (16+)": "Стандарт (с 16 лет)",
 
-"Payment successful": "Оплата успешно прошла!",
+  "Invalid ticket type for this seat":
+    "Недопустимый тип билета для этого места",
+  "Processing payment": "Обработка оплаты...",
 
-"Your tickets have been booked":
-  "Ваши билеты успешно забронированы",
+  "Payment successful": "Оплата успешно прошла!",
 
-"Returning to home page":
-  "Переход на главную страницу...",
+  "Your tickets have been booked":
+    "Ваши билеты успешно забронированы",
 
-"Demo payment starts automatically in 5 seconds":
-  "Демооплата начнётся автоматически через 5 секунд",
+  "Returning to home page":
+    "Переход на главную страницу...",
 
-"Demo payment": "Демонстрационная оплата",
+  "Demo payment starts automatically in 5 seconds":
+    "Демооплата начнётся автоматически через 5 секунд",
+
+  "Demo payment": "Демонстрационная оплата",
   "Payment": "Оплата",
 
   "Payment method": "Способ оплаты",
 
-  "Card payment": "Оплата картой",
+  "Card payment": "Картамен төлеу",
 
   "Card number": "Номер карты",
 
@@ -77,6 +82,7 @@ export const ru:Record<string,string> = {"Horror": "Ужасы", "Family": "Се
 
   "Email not sent":
     "Бронь создана, но письмо не отправлено",
+
   "Choose ticket type": "Выберите тип билета",
   "Adult": "Взрослый",
   "Student": "Студенческий",
@@ -150,7 +156,32 @@ export const ru:Record<string,string> = {"Horror": "Ужасы", "Family": "Се
   "Confirmed": "Подтверждено",
   "Past": "Сеанс завершён",
   "Print ticket": "Печать билета",
+  "Save PDF": "Сохранить PDF",
   "Cancel booking": "Отменить бронь",
+  "Find a booking by code": "Найти бронь по коду",
+  "Guest lookup subtitle":
+    "Покупали без аккаунта или проверяете чужой билет? Введите код брони и почту с оформления.",
+  "Booking code": "Код брони",
+  "Find booking": "Найти бронь",
+  "Found booking": "Найденная бронь",
+  "Kesh Member": "Участник Kesh",
+  "Account settings": "Настройки аккаунта",
+  "Kesh Bonus (10%)": "Kesh Bonus (10%)",
+  "Cashback history": "История кэшбэка",
+  "No cashback transactions yet. Earn 10% on every paid booking.":
+    "Операций по кэшбэку пока нет. Получайте 10% с каждого оплаченного бронирования.",
+  "Use Kesh Bonus": "Использовать Kesh Bonus",
+  "Available: {amount}": "Доступно: {amount}",
+  "Cashback discount": "Скидка кэшбэком",
+  "Kesh Bonus discount": "Скидка Kesh Bonus",
+  "Cinema tickets, reimagined.": "Билеты в кино — по-новому.",
+  "Almaty, Kazakhstan": "Алматы, Казахстан",
+  "Contact Kesh": "Связаться с Kesh",
+  "Explore": "Навигация",
+  "Terms & Conditions": "Условия использования",
+  "Privacy Policy": "Политика конфиденциальности",
+  "Switch to light theme": "Переключить на светлую тему",
+  "Switch to dark theme": "Переключить на тёмную тему",
   "Admin panel": "Панель администратора",
   "movies": "Фильмы",
   "cinemas": "Кинотеатры",

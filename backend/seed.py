@@ -3,14 +3,14 @@ from pathlib import Path
 import secrets
 from werkzeug.security import generate_password_hash
 
-ADMIN = "admin@qatar.local"
+ADMIN = "admin@kesh.local"
 from .media import FILMS as CATALOG
-FILMS = [(m['en'],m['kk'],m['ru'],m['genre'],m['minutes'],m['age'],i+6,
-          m['plot_en'],m['plot_kk'],m['plot_ru']) for i,m in enumerate(CATALOG)]
+FILMS = [(m['en'], m['kk'], m['ru'], m['genre'], m['minutes'], m['age'], i + 6,
+          m['plot_en'], m['plot_kk'], m['plot_ru']) for i, m in enumerate(CATALOG)]
 
 
 def reset_admin(db):
-    password = secrets.token_urlsafe(12)
+    password = secrets.token_urlsafe(12) + "Aa1!"
     db.execute("""INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')
         ON CONFLICT(email) DO UPDATE SET password_hash=excluded.password_hash, role='admin',epoch=epoch+1""",
                ('Admin', ADMIN, generate_password_hash(password)))
@@ -48,7 +48,7 @@ def initialize(db):
                 reset_admin(db)
                 db.executemany("INSERT INTO movies VALUES(NULL,?,?,?,?,?,?,?,?,?,?)", FILMS)
                 db.executemany("INSERT INTO cinemas VALUES(NULL,?,?)",
-                               [('Arman Park','Almaty, Abai 18'), ('Saryarka','Almaty, Dostyk 74')])
+                               [('Arman Park', 'Almaty, Abai 18'), ('Saryarka', 'Almaty, Dostyk 74')])
             elif version == 1:
                 upgrade(db, schema, stamp)
             db.execute("CREATE TABLE IF NOT EXISTS programme_days (day TEXT PRIMARY KEY)")
@@ -70,11 +70,11 @@ def extend(db, now, stamp):
             continue
         # A stable permutation of 42 titles, sliding by ten positions per day.
         for mid, art, minutes in movies:
-            if not 6 <= art < 48 or mid > 99 or ((art-6)*17-date.toordinal()*10)%42 >= 20:
+            if not 6 <= art < 48 or mid > 99 or ((art - 6) * 17 - date.toordinal() * 10) % 42 >= 20:
                 continue
             for (cid,) in venues:
                 for slot in range(2):
-                    hour = (11 if slot == 0 else 18) + (mid+cid) % 4
+                    hour = (11 if slot == 0 else 18) + (mid + cid) % 4
                     start = f"{date}T{hour:02d}:30"
                     if start <= stamp:
                         continue
@@ -83,5 +83,5 @@ def extend(db, now, stamp):
                         SELECT 1 FROM screenings s JOIN movies m ON s.movie_id=m.id
                         WHERE s.cinema_id=? AND s.hall=? AND datetime(s.starts)<datetime(?,'+'||?||' minutes')
                         AND datetime(s.starts,'+'||m.minutes||' minutes')>datetime(?))""",
-                        (mid,cid,mid,start,2000,['kk','en','ru'][(mid+cid+slot+date.toordinal())%3],
-                         cid,mid,start,minutes,start))
+                        (mid, cid, mid, start, 2000, ['kk', 'en', 'ru'][(mid + cid + slot + date.toordinal()) % 3],
+                         cid, mid, start, minutes, start))

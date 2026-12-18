@@ -2,7 +2,8 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS users (
  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
  password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN ('customer','admin')),
- epoch INTEGER NOT NULL DEFAULT 0
+ epoch INTEGER NOT NULL DEFAULT 0,
+ cashback INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS movies (
  id INTEGER PRIMARY KEY AUTOINCREMENT, en TEXT NOT NULL, kk TEXT NOT NULL, ru TEXT NOT NULL,
@@ -21,8 +22,13 @@ CREATE TABLE IF NOT EXISTS screenings (
 );
 CREATE TABLE IF NOT EXISTS bookings (
  id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
- user_id INTEGER NOT NULL REFERENCES users(id), screening_id INTEGER NOT NULL REFERENCES screenings(id),
- total INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP, cancelled INTEGER NOT NULL DEFAULT 0,
+ user_id INTEGER REFERENCES users(id), screening_id INTEGER NOT NULL REFERENCES screenings(id),
+ total INTEGER NOT NULL,
+ payment_method TEXT NOT NULL DEFAULT 'card',
+ cashback_used INTEGER NOT NULL DEFAULT 0,
+ cashback_earned INTEGER NOT NULL DEFAULT 0,
+ guest_email TEXT,
+ created TEXT DEFAULT CURRENT_TIMESTAMP, cancelled INTEGER NOT NULL DEFAULT 0,
  UNIQUE(id,screening_id)
 );
 CREATE TABLE IF NOT EXISTS booking_seats (
@@ -30,6 +36,15 @@ CREATE TABLE IF NOT EXISTS booking_seats (
  released INTEGER NOT NULL DEFAULT 0 CHECK(released IN (0,1)),
  PRIMARY KEY(booking_id,seat),
  FOREIGN KEY(booking_id,screening_id) REFERENCES bookings(id,screening_id)
+);
+CREATE TABLE IF NOT EXISTS cashback_ledger (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER NOT NULL REFERENCES users(id),
+ booking_id INTEGER REFERENCES bookings(id),
+ amount INTEGER NOT NULL,
+ kind TEXT NOT NULL,
+ note TEXT NOT NULL,
+ created TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE UNIQUE INDEX IF NOT EXISTS active_seats ON booking_seats(screening_id,seat) WHERE released=0;
 CREATE INDEX IF NOT EXISTS by_owner ON bookings(user_id);

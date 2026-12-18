@@ -1,24 +1,13 @@
-import {useState, useEffect, useRef} from 'react';
-import {
-  CreditCard,
-  Smartphone,
-  QrCode,
-  ChevronDown,
-  ArrowLeft,
-  LockKeyhole,
-  Mail,
-  Ticket,
-  CheckCircle2
-} from 'lucide-react';
-
-import {useI18n} from '@/i18n';
-import {price, day, time} from '@/lib/bookingApi';
-import type {Movie, Screening} from '@/types/ticketing';
+import { useState, type FormEvent } from 'react';
+import { ArrowLeft, CheckCircle2, CreditCard, Lock, Mail, QrCode, Smartphone, Wallet } from 'lucide-react';
+import { useI18n } from '@/i18n';
+import { day, price, time } from '@/lib/bookingApi';
+import type { Movie, Screening } from '@/types/ticketing';
 import Art from './Art';
 
 export type PaymentMethod = 'card' | 'apple' | 'kaspi';
 
-type TicketItem = {
+type LineItem = {
   seat: string;
   label: string;
   amount: number;
@@ -28,17 +17,18 @@ type Props = {
   movie: Movie;
   show: Screening;
   cinemaName: string;
-
-  items: TicketItem[];
+  items: LineItem[];
   total: number;
   userEmail: string;
+  cashbackBalance?: number;
+  isGuest: boolean;
   busy: boolean;
-  onCancel: () => void;
-
   onPay: (
     method: PaymentMethod,
-    email: string | null
-  ) => Promise<{emailSent: boolean | null} | null>;
+    email: string | null,
+    useCashback?: boolean
+  ) => Promise<{ emailSent: boolean | null; code?: string } | null>;
+  onCancel: () => void;
 };
 
 export default function Payment({
@@ -48,719 +38,280 @@ export default function Payment({
   items,
   total,
   userEmail,
+  cashbackBalance = 0,
+  isGuest,
   busy,
+  onPay,
   onCancel,
-  onPay
 }: Props) {
-
-  const {t, lang} = useI18n();
-
-  // Payment method
-  const [method, setMethod] =
-    useState<PaymentMethod | ''>('');
-
-  // Demo bank card
+  const { t, lang } = useI18n();
+  const [method, setMethod] = useState<PaymentMethod>('card');
+  const [useCashback, setUseCashback] = useState(false);
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
-  const [cvv, setCvv] = useState('');
-
-  // Email
-  const [showQr, setShowQr] = useState(false);
-  const [paymentStage, setPaymentStage] =
-  useState<'idle' | 'loading' | 'success'>('idle');
-
-  const [emailSent, setEmailSent] =
-  useState<boolean | null>(null);
-
-  const qrTimer = useRef<number | null>(null);
-
-  const inProgress = useRef(false);
-
-  const active = useRef(true);
-  useEffect(() => {
-  active.current = true;
-
-  return () => {
-    active.current = false;
-
-    if (qrTimer.current !== null) {
-      window.clearTimeout(qrTimer.current);
-    }
-  };
-}, []);
-
-useEffect(() => {
-
-  if (paymentStage !== 'success') return;
-
-  const timer = window.setTimeout(() => {
-
-    location.hash = '#/';
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'instant'
-    });
-
-  }, 2000);
-
-  return () => window.clearTimeout(timer);
-
-}, [paymentStage]);
-  const [sendEmail, setSendEmail] = useState(false);
+  const [cvc, setCvc] = useState('');
   const [email, setEmail] = useState(userEmail);
+  const [sendEmail, setSendEmail] = useState(!isGuest);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState<{ code: string; emailSent: boolean | null; paid: number; used: number } | null>(null);
 
-  // Demo card validation
-  const cardValid =
-    /^\d{16}$/.test(cardNumber.replace(/\s/g, '')) &&
-    /^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry) &&
-    /^\d{3}$/.test(cvv);
-
-  const emailValid =
-    !sendEmail ||
-    (
-      email.length <= 160 &&
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-    );
-
-  // Payment button validation
-  const canPay =
-  items.length > 0 &&
-  method !== '' &&
-  (method !== 'card' || cardValid) &&
-  emailValid &&
-  !busy &&
-  !showQr &&
-  paymentStage === 'idle';
+  const availableBonus = !isGuest ? Math.max(0, cashbackBalance) : 0;
+  const cashbackDiscount = useCashback ? Math.min(availableBonus, total) : 0;
+  const finalTotal = Math.max(0, total - cashbackDiscount);
 
   function formatCard(value: string) {
-    return value
-      .replace(/\D/g, '')
-      .slice(0, 16)
-      .replace(/(.{4})/g, '$1 ')
-      .trim();
+    return value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
   }
 
   function formatExpiry(value: string) {
     const digits = value.replace(/\D/g, '').slice(0, 4);
-
-    return digits.length > 2
-      ? digits.slice(0, 2) + '/' + digits.slice(2)
-      : digits;
+    return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
   }
 
-  async function startPayment(
-  selectedMethod: PaymentMethod
-) {
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (busy || done) return;
+    setError('');
 
-  if (
-    inProgress.current ||
-    busy ||
-    !items.length ||
-    !emailValid ||
-    (selectedMethod === 'card' && !cardValid)
-  ) return;
+    const targetEmail = isGuest ? email.trim() : sendEmail ? email.trim() : null;
+    if (isGuest && !targetEmail) {
+      setError('Invalid email');
+      return;
+    }
 
-  inProgress.current = true;
+    if (method === 'card' && finalTotal > 0) {
+      const digits = cardNumber.replace(/\D/g, '');
+      if (digits.length < 12 || !/^\d{2}\/\d{2}$/.test(expiry) || cvc.replace(/\D/g, '').length < 3) {
+        setError('Invalid input');
+        return;
+      }
+    }
 
-  setShowQr(false);
-  setPaymentStage('loading');
+    const result = await onPay(method, targetEmail, useCashback);
+    if (!result) return;
 
-  // 3 секунд жүктелу анимациясы
+    setDone({
+      code: result.code || 'KESH-CONFIRMED',
+      emailSent: result.emailSent,
+      paid: finalTotal,
+      used: cashbackDiscount,
+    });
+  }
 
-  await new Promise<void>(resolve => {
-    window.setTimeout(resolve, 3000);
-  });
-
-  if (!active.current) return;
-
-  try {
-
-    // Backend арқылы бронь жасау
-
-    const result = await onPay(
-      selectedMethod,
-      sendEmail ? email.trim() : null
+  if (done) {
+    return (
+      <section className="panel" style={{ padding: '2rem', display: 'grid', gap: '1rem', maxWidth: '640px', margin: '0 auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#10b981' }}>
+          <CheckCircle2 size={28} />
+          <h2 style={{ margin: 0 }}>{t('Payment successful')}</h2>
+        </div>
+        <p style={{ margin: 0 }}>{t('Your tickets have been booked')}</p>
+        <div style={{ display: 'grid', gap: '0.35rem', fontSize: '0.95rem' }}>
+          <div><strong>{t('Booking code')}:</strong> {done.code}</div>
+          <div><strong>{t('Total')}:</strong> {price(done.paid)}</div>
+          {done.used > 0 && (
+            <div style={{ color: '#D4AF37' }}>
+              <strong>{t('Kesh Bonus discount')}:</strong> -{price(done.used)}
+            </div>
+          )}
+          {done.emailSent === true && <div style={{ color: '#10b981' }}>{t('Email sent')}</div>}
+          {done.emailSent === false && <div style={{ opacity: 0.78 }}>{t('Email not sent')}</div>}
+        </div>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+          <a className="cta" href={`#/bookings/${encodeURIComponent(done.code)}`}>{t('My tickets')}</a>
+          <a className="sub" href="#/">{t('Movies')}</a>
+        </div>
+      </section>
     );
-
-    if (!active.current) return;
-
-    if (result !== null) {
-
-      setEmailSent(result.emailSent);
-      setPaymentStage('success');
-
-    } else {
-
-      setPaymentStage('idle');
-      inProgress.current = false;
-
-    }
-
-  } catch {
-
-    if (active.current) {
-      setPaymentStage('idle');
-      inProgress.current = false;
-    }
-
   }
-
-}
-
-
-async function pay() {
-
-  if (!canPay || !method) return;
-
-  await startPayment(method);
-
-}
-
-
-function openKaspi() {
-
-  if (busy || inProgress.current || showQr) return;
-
-  if (!emailValid) {
-    window.alert(t('Invalid email'));
-    return;
-  }
-
-  setMethod('kaspi');
-  setShowQr(true);
-
-  if (qrTimer.current !== null) {
-    window.clearTimeout(qrTimer.current);
-  }
-
-  // QR суретін 5 секунд көрсету
-
-  qrTimer.current = window.setTimeout(() => {
-
-    qrTimer.current = null;
-
-    void startPayment('kaspi');
-
-  }, 4000);
-
-}
-
-
-function closeKaspi() {
-
-  if (qrTimer.current !== null) {
-
-    window.clearTimeout(qrTimer.current);
-
-    qrTimer.current = null;
-
-  }
-
-  setShowQr(false);
-  setMethod('');
-
-}
 
   return (
-    <section className="checkout-page">
+    <section className="checkout" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', alignItems: 'start' }}>
+      <form className="panel" onSubmit={handleSubmit} style={{ padding: '1.5rem', display: 'grid', gap: '1.1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <h2 style={{ margin: 0 }}>{t('Payment')}</h2>
+          <button type="button" className="sub" onClick={onCancel} disabled={busy}>
+            <ArrowLeft size={16} />{t('Previous')}
+          </button>
+        </div>
 
-      <button
-        className="checkout-back"
-        onClick={onCancel}
-        disabled={busy}
-      >
-        <ArrowLeft size={19}/>
-        {t('Previous')}
-      </button>
-
-      <h1>{t('Payment')}</h1>
-
-      <p className="checkout-security">
-        <LockKeyhole size={17}/>
-        {t('Demo payment. No real money is charged')}
-      </p>
-
-      <div className="checkout-grid">
-
-        {/* LEFT SIDE */}
-
-        <div className="checkout-left">
-
-          {/* PAYMENT METHODS */}
-
-          <section className="checkout-panel panel">
-
-            <h2>{t('Payment method')}</h2>
-
-            {/* BANK CARD */}
-
-            <label className={
-              'payment-method ' +
-              (method === 'card' ? 'method-active' : '')
-            }>
-
-              <CreditCard size={25}/>
-
-              <strong>{t('Card payment')}</strong>
-
-              <input
-                type="radio"
-                name="payment"
-                checked={method === 'card'}
-                onChange={() => setMethod('card')}
-                disabled={busy}
-              />
-
-            </label>
-
-            {method === 'card' && (
-
-              <div className="bank-card">
-
-                <div className="card-brands">
-
-                  <CreditCard size={25}/>
-
-                  <div>
-                    <b className="visa-logo">VISA</b>
-                    <span className="mastercard-logo">
-                      <i/>
-                      <i/>
-                    </span>
-                  </div>
-
-                </div>
-
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder={t('Card number')}
-                  aria-label={t('Card number')}
-                  value={cardNumber}
-                  autoComplete="off"
-                  onChange={e =>
-                    setCardNumber(formatCard(e.target.value))
-                  }
-                />
-
-                <div className="card-bottom">
-
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="MM/YY"
-                    aria-label={t('Expiry date')}
-                    value={expiry}
-                    autoComplete="off"
-                    onChange={e =>
-                      setExpiry(formatExpiry(e.target.value))
-                    }
-                  />
-
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    placeholder="CVV"
-                    aria-label="CVV"
-                    autoComplete="off"
-                    value={cvv}
-                    maxLength={3}
-                    onChange={e =>
-                      setCvv(e.target.value.replace(/\D/g, ''))
-                    }
-                  />
-
-                </div>
-
-                <small>
-                  {t('Use test card only')}
+        {availableBonus > 0 && (
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem',
+              padding: '0.9rem 1rem',
+              borderRadius: '12px',
+              border: useCashback ? '1px solid #D4AF37' : '1px solid rgba(148, 163, 184, 0.28)',
+              background: useCashback ? 'rgba(212, 175, 55, 0.12)' : 'transparent',
+              cursor: 'pointer',
+              margin: 0,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <Wallet size={19} style={{ color: '#D4AF37', flexShrink: 0 }} />
+              <div>
+                <div style={{ fontWeight: 600 }}>{t('Use Kesh Bonus')}</div>
+                <small style={{ opacity: 0.8 }}>
+                  {t('Available: {amount}').replace('{amount}', price(availableBonus))}
                 </small>
-
-                <small>
-                  4242 4242 4242 4242 · 12/30 · 123
-                </small>
-
               </div>
-            )}
-
-            {/* APPLE PAY */}
-
-            <label className={
-              'payment-method ' +
-              (method === 'apple' ? 'method-active' : '')
-            }>
-
-              <Smartphone size={25}/>
-
-              <strong>Apple Pay</strong>
-
-              <input
-                type="radio"
-                name="payment"
-                checked={method === 'apple'}
-                onChange={() => setMethod('apple')}
-                disabled={busy}
-              />
-
-            </label>
-
-            {/* KASPI QR */}
-
-            <button
-              className={
-                'kaspi-button ' +
-                (method === 'kaspi' ? 'method-active' : '')
-              }
-              onClick={openKaspi}
-              aria-pressed={method === 'kaspi'}
+            </div>
+            <input
+              type="checkbox"
+              checked={useCashback}
+              onChange={(e) => setUseCashback(e.target.checked)}
               disabled={busy}
+            />
+          </label>
+        )}
+
+        <div style={{ display: 'grid', gap: '0.5rem' }}>
+          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{t('Payment method')}</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
+            <button
+              type="button"
+              className={method === 'card' ? 'cta' : 'sub'}
+              onClick={() => setMethod('card')}
+              style={{ justifyContent: 'center' }}
             >
-
-              <QrCode size={25}/>
-
-              <strong>Kaspi QR</strong>
-
-              <ChevronDown size={20}/>
-
+              <CreditCard size={16} />{t('Card payment')}
             </button>
+            <button
+              type="button"
+              className={method === 'apple' ? 'cta' : 'sub'}
+              onClick={() => setMethod('apple')}
+              style={{ justifyContent: 'center' }}
+            >
+              <Smartphone size={16} />Apple Pay
+            </button>
+            <button
+              type="button"
+              className={method === 'kaspi' ? 'cta' : 'sub'}
+              onClick={() => setMethod('kaspi')}
+              style={{ justifyContent: 'center' }}
+            >
+              <QrCode size={16} />Kaspi QR
+            </button>
+          </div>
+        </div>
 
-            {showQr && (
-  <div
-    className="qr-overlay"
-    onClick={closeKaspi}
-  >
-    <div
-      className="qr-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Kaspi QR"
-      onClick={e => e.stopPropagation()}
-    >
-
-      <button
-        className="qr-close"
-        onClick={() => setShowQr(false)}
-        aria-label={t('Close')}
-      >
-        ×
-      </button>
-
-      <h2>Kaspi QR</h2>
-
-      <img
-        src="/kaspi-qr.png"
-        alt="Kaspi QR demo"
-      />
-
-      <small>
-        {t('Demo QR. Do not transfer money')}
-      </small>
-
-      <strong className="qr-price">
-        {price(total)}
-      </strong>
-
-      <button
-        className="cta full"
-        onClick={() => setShowQr(false)}
-      >
-        {t('Close')}
-      </button>
-
-    </div>
-  </div>
-)}
-
-          </section>
-
-          {/* EMAIL */}
-
-          <section className="checkout-panel panel">
-
-            <h2>
-              <Mail size={23}/> Email
-            </h2>
-
-            <div className="email-option">
-
-              <label className="email-switch-row">
-
-                <span>{t('Send ticket by email')}</span>
-
+        {method === 'card' && finalTotal > 0 && (
+          <div style={{ display: 'grid', gap: '0.75rem' }}>
+            <label style={{ margin: 0 }}>
+              {t('Card number')}
+              <input
+                required
+                inputMode="numeric"
+                placeholder="4242 •••• •••• 4242"
+                value={cardNumber}
+                onChange={(e) => setCardNumber(formatCard(e.target.value))}
+              />
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <label style={{ margin: 0 }}>
+                {t('Expiry date')}
                 <input
-                  className="email-switch"
-                  type="checkbox"
-                  checked={sendEmail}
-                  onChange={e =>
-                    setSendEmail(e.target.checked)
-                  }
-                  disabled={busy}
+                  required
+                  inputMode="numeric"
+                  placeholder="MM/YY"
+                  value={expiry}
+                  onChange={(e) => setExpiry(formatExpiry(e.target.value))}
                 />
-
               </label>
-
-              {sendEmail && (
-
-                <div className="email-input">
-
-                  <label>{t('Email')}</label>
-
-                  <input
-                    type="email"
-                    placeholder="example@gmail.com"
-                    value={email}
-                    maxLength={160}
-                    onChange={e => setEmail(e.target.value)}
-                  />
-
-                  {!emailValid && (
-                    <small>
-                      {t('Invalid email')}
-                    </small>
-                  )}
-
-                </div>
-
-              )}
-
+              <label style={{ margin: 0 }}>
+                CVC
+                <input
+                  required
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="123"
+                  value={cvc}
+                  onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                />
+              </label>
             </div>
+            <small style={{ opacity: 0.72 }}>{t('Use test card only')}</small>
+          </div>
+        )}
 
-          </section>
+        {method === 'kaspi' && finalTotal > 0 && (
+          <div className="panel" style={{ padding: '0.9rem', fontSize: '0.88rem', opacity: 0.85 }}>
+            {t('Demo QR. Do not transfer money')}
+          </div>
+        )}
 
+        {isGuest ? (
+          <label style={{ margin: 0 }}>
+            {t('Email')}
+            <input
+              required
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="example@gmail.com"
+            />
+          </label>
+        ) : (
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={sendEmail}
+              onChange={(e) => setSendEmail(e.target.checked)}
+            />
+            <Mail size={15} />
+            <span>{t('Send ticket by email')}</span>
+          </label>
+        )}
+
+        {error && <p role="alert" style={{ margin: 0 }}>{t(error)}</p>}
+
+        <button className="cta full" disabled={busy}>
+          <Lock size={16} />
+          {busy ? t('Processing payment') : `${t('Pay')} · ${price(finalTotal)}`}
+        </button>
+        <small style={{ textAlign: 'center', opacity: 0.72 }}>{t('Demo payment. No real money is charged')}</small>
+      </form>
+
+      <aside className="panel" style={{ padding: '1.5rem', display: 'grid', gap: '0.85rem' }}>
+        <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center' }}>
+          <div className="thumbnail" style={{ width: '64px', flexShrink: 0 }}><Art id={movie.art} /></div>
+          <div>
+            <h3 style={{ margin: 0 }}>{movie[lang]}</h3>
+            <small style={{ opacity: 0.78 }}>{cinemaName} · {day(show.starts)} · {time(show.starts)}</small>
+          </div>
         </div>
 
-        {/* RIGHT SIDE */}
+        <hr style={{ width: '100%', opacity: 0.2 }} />
 
-        <aside className="checkout-panel panel checkout-order">
-
-          <div className="checkout-movie">
-
-  <div className="cover checkout-movie-poster">
-    <Art id={movie.art}/>
-  </div>
-
-  <div className="checkout-movie-info">
-
-    <h2>{movie[lang]}</h2>
-
-    <div className="checkout-movie-date">
-
-      <span>
-        {day(show.starts)} · {time(show.starts)}
-      </span>
-
-      <span className="checkout-language">
-        {show.audio.toUpperCase()}
-      </span>
-
-      <span className="checkout-age">
-        {movie.age}+
-      </span>
-
-    </div>
-
-    <p>
-      {cinemaName} · {t('Hall')} {show.hall}
-    </p>
-
-  </div>
-
-</div>
-
-          {/* TICKET LIST */}
-
-          <details className="checkout-tickets">
-
-            <summary>
-
-              <Ticket size={20}/>
-
-              <span>
-                {t('Tickets: {n}', {n: items.length})}
-              </span>
-
-              <ChevronDown size={20}/>
-
-            </summary>
-
-            <div className="checkout-ticket-list">
-
-              {items.map(item => (
-
-                <div
-                  className="checkout-ticket-row"
-                  key={item.seat}
-                >
-
-                  <div>
-
-                    <strong className="checkout-ticket-description">
-
-  {item.seat.charCodeAt(0) - 64} {t('Row').toLowerCase()},
-  {' '}
-  {item.seat.slice(1)} {t('Seat').toLowerCase()}
-
-  {' · '}
-
-  {t(item.label)}
-
-</strong>
-
-                  </div>
-
-                  <b>{price(item.amount)}</b>
-
-                </div>
-
-              ))}
-
-            </div>
-
-          </details>
-
-          <div className="checkout-cost">
-
-            <span>{t('Order cost')}</span>
-
-            <strong>{price(total)}</strong>
-
+        {items.map((item) => (
+          <div key={item.seat} className="between" style={{ fontSize: '0.92rem' }}>
+            <span>{t('Seat')} {item.seat} · {t(item.label)}</span>
+            <strong>{price(item.amount)}</strong>
           </div>
+        ))}
 
-          <hr/>
+        <hr style={{ width: '100%', opacity: 0.2 }} />
 
-          <div className="checkout-total">
-
-            <span>{t('Total')}</span>
-
-            <strong>{price(total)}</strong>
-
-          </div>
-
-          {/* PAY BUTTON */}
-
-                  </aside>
-
-        <div className="checkout-actions">
-
-          {method === '' && (
-            <small>
-              {t('Choose a payment method')}
-            </small>
-          )}
-
-          <button
-            className="cta checkout-pay"
-            disabled={!canPay}
-            onClick={pay}
-          >
-            <LockKeyhole size={19}/>
-
-            {busy
-              ? t('Loading…')
-              : `${t('Pay')} ${price(total)}`
-            }
-
-          </button>
-
-          <button
-            className="sub checkout-cancel"
-            onClick={onCancel}
-            disabled={busy}
-          >
-            {t('Cancel booking')}
-          </button>
-
+        <div className="between">
+          <span>{t('Order cost')}</span>
+          <strong>{price(total)}</strong>
         </div>
 
-      </div>
-    {/* PAYMENT LOADING */}
+        {cashbackDiscount > 0 && (
+          <div className="between" style={{ color: '#D4AF37' }}>
+            <span>{t('Kesh Bonus discount')}</span>
+            <strong>-{price(cashbackDiscount)}</strong>
+          </div>
+        )}
 
-{paymentStage === 'loading' && (
-
-  <div
-    className="payment-status-overlay loading-overlay"
-    role="status"
-  >
-
-    <div className="payment-loading-content">
-
-      <div className="payment-spinner"/>
-
-      <h2>
-        {t('Processing payment')}
-      </h2>
-
-      <p>
-        {t('Demo payment')}
-      </p>
-
-    </div>
-
-  </div>
-
-)}
-
-
-{/* PAYMENT SUCCESS */}
-
-{paymentStage === 'success' && (
-
-  <div
-    className="payment-status-overlay success-overlay"
-    role="status"
-  >
-
-    <div className="payment-success-box">
-
-      <div className="payment-success-icon">
-
-        <CheckCircle2
-          size={80}
-          strokeWidth={1.8}
-        />
-
-      </div>
-
-      <h2>
-        {t('Payment successful')}
-      </h2>
-
-      <p className="payment-success-price">
-
-        {price(total)}
-
-      </p>
-
-      <p>
-        {t('Your tickets have been booked')}
-      </p>
-
-      <small>
-        {t('Demo payment. No real money is charged')}
-      </small>
-
-      {emailSent !== null && (
-        <small>
-          {t(emailSent ? 'Email sent' : 'Email not sent')}
-        </small>
-      )}
-
-      <small>
-        {t('Returning to home page')}
-      </small>
-
-      <div className="success-progress">
-
-        <div/>
-
-      </div>
-
-    </div>
-
-  </div>
-
-)}
+        <div className="between" style={{ fontSize: '1.1rem' }}>
+          <strong>{t('Total')}</strong>
+          <strong>{price(finalTotal)}</strong>
+        </div>
+      </aside>
     </section>
   );
 }

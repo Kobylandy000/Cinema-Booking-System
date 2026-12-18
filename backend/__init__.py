@@ -1,1 +1,1 @@
-"""Qatar Cinema local server."""
+"""Kesh Cinema local server."""
