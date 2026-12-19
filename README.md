@@ -1,5 +1,7 @@
 # Kesh · cinema booking
-public url: https://keshcinema.pythonanywhere.com
+## public url: https://keshcinema.pythonanywhere.com
+## done by: Bekmurat Kobylan, Nurzhankyzy Assem
+
 Windows x64 және Python 3.13. ZIP-ті жаңа қалтаға шығарып, `run.py` тұрған жерде **python run.py** командасын орындаңыз. Бұрынғы `data` қалтасын көшірмеңіз. Осы нұсқа 26 фильммен жаңа база жасайды. Бұрынғы аккаунттар мен броньдар бастапқы қалтада қалады.
 
 Фильмді ашып, «Трейлерді көру» батырмасын басыңыз. Плеер ашылмаса, «YouTube-та ашу» сілтемесін пайдаланыңыз. Онлайн бейне мен IMDb бағасына интернет керек.
