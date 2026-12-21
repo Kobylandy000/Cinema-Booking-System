@@ -339,20 +339,21 @@ export default function Payment({
             <div className="email-switch-row">
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Mail size={18} style={{ color: '#c084fc' }} />
-                <span>{t(isGuest ? 'Booking email' : mailAvailable ? 'Send ticket by email' : 'Email is offline. Save your ticket as PDF.')}</span>
+                <span>{t(isGuest ? 'Booking email' : 'Send ticket by email')}</span>
               </div>
               <input
                 type="checkbox"
                 className="email-switch"
                 checked={isGuest ? true : sendEmail}
-                disabled={isGuest || busy || !mailAvailable}
+                disabled={isGuest || busy}
                 onChange={(e) => setSendEmail(e.target.checked)}
-                aria-label={t(isGuest ? 'Booking email' : mailAvailable ? 'Send ticket by email' : 'Email is offline. Save your ticket as PDF.')}
+                aria-label={t(isGuest ? 'Booking email' : 'Send ticket by email')}
               />
             </div>
 
             {(isGuest || sendEmail) && (
               <div className="email-input">
+  {!isGuest && !mailAvailable && <small role="status">{t('Email is offline. Save your ticket as PDF.')}</small>}
                 <label htmlFor="ticket-email">{t('Email')}</label>
                 <input
                   id="ticket-email"
